@@ -1,5 +1,5 @@
 // ตั้งค่า Firebase ในส่วนนี้ก่อนใช้งานจริง (ดู README)
-const FIREBASE_DATABASE_URL = "ใส่_DATABASE_URL_ของคุณ";
+const FIREBASE_DATABASE_URL = "https://ai-water-monitor-default-rtdb.asia-southeast1.firebasedatabase.app";
 const POLL_MS = 10000;
 let latest = null, history = [];
 
