@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#071b2b"><title>AI Water Monitor</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="brandmark">W</div><div><b>AI WATER MONITOR</b><small>ระบบติดตามคุณภาพน้ำชุมชน</small></div></div>
+  <div class="topright"><span id="connection" class="status offline">● ยังไม่เชื่อมต่อ</span><span id="lastUpdated">ยังไม่มีข้อมูล</span></div>
+</header>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="side-label">เมนูหลัก</div>
+    <button class="nav active" data-page="dashboard">▦ <span>Dashboard</span></button>
+    <button class="nav" data-page="analysis">⌁ <span>AI Analysis</span></button>
+    <button class="nav" data-page="risk">◉ <span>Risk Level</span></button>
+    <button class="nav" data-page="history">▤ <span>History</span></button>
+    <button class="nav" data-page="recommend">✦ <span>AI Recommendation</span></button>
+    <div class="side-note"><b>สถานะระบบ</b><p>ข้อมูลจะอัปเดตอัตโนมัติเมื่อ ESP32 ส่งข้อมูลเข้าสู่ฐานข้อมูล</p><small>เกณฑ์ประเมินเบื้องต้นสำหรับโครงงาน</small></div>
+  </aside>
+  <main>
+    <section class="page active" id="page-dashboard">
+      <div class="heading"><div><p class="eyebrow">OVERVIEW</p><h1>ภาพรวมคุณภาพน้ำ</h1><p class="muted">ติดตามค่าจากเซนเซอร์แบบเรียลไทม์</p></div><div class="updated">อัปเดตล่าสุด <b id="updatedText">—</b></div></div>
+      <div class="hero"><div><span class="eyebrow light">WATER STATUS</span><h2 id="overallText">รอรับข้อมูลจากเซนเซอร์</h2><p id="overallSub">เชื่อมต่อ ESP32 เพื่อเริ่มติดตามคุณภาพน้ำ</p></div><div class="hero-icon">≈</div></div>
+      <div class="metrics">
+        <article class="metric"><div class="metric-top"><span>ค่า pH</span><span class="metric-icon">pH</span></div><div class="metric-value" id="phValue">--</div><div class="metric-foot"><span id="phState">ยังไม่มีข้อมูล</span><span>เกณฑ์ 6.5–8.5</span></div></article>
+        <article class="metric"><div class="metric-top"><span>TDS</span><span class="metric-icon">mg/L</span></div><div class="metric-value" id="tdsValue">--</div><div class="metric-foot"><span id="tdsState">ยังไม่มีข้อมูล</span><span>เฝ้าระวัง ≥ 500</span></div></article>
+        <article class="metric"><div class="metric-top"><span>ความขุ่น</span><span class="metric-icon">NTU</span></div><div class="metric-value" id="turbidityValue">--</div><div class="metric-foot"><span id="turbidityState">ยังไม่มีข้อมูล</span><span>เฝ้าระวัง ≥ 5</span></div></article>
+      </div>
+      <div class="section-title"><div><h3>สถานะเซนเซอร์</h3><p class="muted">ค่าที่ไม่มีข้อมูลจะแสดงเป็น —</p></div></div>
+      <div class="sensor-row"><div><span class="dot" id="sensorDot"></span><b>ESP32 Controller</b></div><span id="sensorStatus">รอการเชื่อมต่อ</span></div>
+      <p class="disclaimer">หมายเหตุ: ค่าที่แสดงเป็นข้อมูลจากเซนเซอร์และเกณฑ์คัดกรองเบื้องต้น ไม่ใช่ผลตรวจจากห้องปฏิบัติการ และไม่สามารถยืนยันความปลอดภัยของน้ำได้</p>
+    </section>
+    <section class="page" id="page-analysis">
+      <div class="heading"><div><p class="eyebrow">SMART INSIGHT</p><h1>AI Analysis</h1><p class="muted">สรุปแนวโน้มจากข้อมูลที่ได้รับ</p></div></div>
+      <div class="panel"><h3>ผลการวิเคราะห์เบื้องต้น</h3><p id="analysisText">ยังไม่มีข้อมูลเพียงพอสำหรับการวิเคราะห์ กรุณาเชื่อมต่อ ESP32</p></div>
+      <div class="panel"><h3>ค่าล่าสุด</h3><div id="analysisValues" class="analysis-grid"></div></div>
+    </section>
+    <section class="page" id="page-risk">
+      <div class="heading"><div><p class="eyebrow">RISK MONITOR</p><h1>ระดับความเสี่ยง</h1><p class="muted">ประเมินจากค่าที่มีข้อมูลเท่านั้น</p></div></div>
+      <div id="riskList" class="risk-list"></div>
+      <div class="panel"><h3>หลักเกณฑ์ที่ใช้</h3><ul><li>pH นอกช่วง 6.5–8.5: แจ้งเตือน</li><li>TDS ตั้งแต่ 500 mg/L: เฝ้าระวัง; ตั้งแต่ 1,000 mg/L: อันตราย</li><li>ความขุ่นตั้งแต่ 5 NTU: เฝ้าระวัง; ตั้งแต่ 10 NTU: อันตราย</li></ul></div>
+    </section>
+    <section class="page" id="page-history">
+      <div class="heading"><div><p class="eyebrow">DATA LOG</p><h1>ประวัติข้อมูล</h1><p class="muted">รายการข้อมูลที่ ESP32 ส่งเข้าระบบ</p></div><button class="outline" id="refreshBtn">↻ รีเฟรช</button></div>
+      <div class="panel table-wrap"><table><thead><tr><th>วันและเวลา</th><th>pH</th><th>TDS (mg/L)</th><th>ความขุ่น (NTU)</th></tr></thead><tbody id="historyBody"><tr><td colspan="4" class="empty">ยังไม่มีข้อมูล</td></tr></tbody></table></div>
+    </section>
+    <section class="page" id="page-recommend">
+      <div class="heading"><div><p class="eyebrow">NEXT ACTION</p><h1>AI Recommendation</h1><p class="muted">คำแนะนำตามค่าที่ตรวจวัดได้</p></div></div>
+      <div id="recommendations" class="recommendations"><div class="panel">รอข้อมูลจากเซนเซอร์เพื่อสร้างคำแนะนำ</div></div>
+    </section>
+    <footer>AI WATER MONITOR · Student project · <span id="footerStatus">Firebase ยังไม่ได้ตั้งค่า</span></footer>
+  </main>
+</div>
+<script src="app.js"></script>
+</body></html>
