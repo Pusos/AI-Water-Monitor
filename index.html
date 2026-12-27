@@ -2,1665 +2,728 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#071b2b">
-<title>AI Water Monitor</title>
-
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-<style>
-:root {
-  --bg:#071b2b;
-  --panel:#102b40;
-  --panel2:#14364e;
-  --blue:#32b8ed;
-  --cyan:#69e1f2;
-  --text:#e9f7ff;
-  --muted:#91adbd;
-  --line:#24475e;
-  --green:#37d6a0;
-  --yellow:#ffca69;
-  --red:#ff6878;
-}
-
-* {
-  box-sizing:border-box;
-}
-
-body {
-  margin:0;
-  min-height:100vh;
-  color:var(--text);
-  font-family:Inter,'IBM Plex Sans Thai',sans-serif;
-  background:
-    radial-gradient(ellipse at 10% 10%,#0b496b 0,transparent 38%),
-    radial-gradient(ellipse at 90% 90%,#073e58 0,transparent 35%),
-    var(--bg);
-}
-
-button {
-  font-family:inherit;
-}
-
-.topbar {
-  height:auto;
-  min-height:82px;
-  padding:17px 30px;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:15px;
-  flex-wrap:wrap;
-  background:#091f31dd;
-  border-bottom:1px solid var(--line);
-  backdrop-filter:blur(16px);
-  position:sticky;
-  top:0;
-  z-index:50;
-}
-
-.brand {
-  display:flex;
-  align-items:center;
-  gap:14px;
-}
-
-.brandmark {
-  width:46px;
-  height:46px;
-  border-radius:15px;
-  display:grid;
-  place-items:center;
-  font-size:25px;
-  font-weight:800;
-  color:#071b2b;
-  background:linear-gradient(135deg,var(--cyan),var(--blue));
-  box-shadow:0 0 25px #32b8ed44;
-}
-
-.brand b {
-  display:block;
-  letter-spacing:2px;
-  font-size:15px;
-}
-
-.brand small {
-  display:block;
-  color:var(--muted);
-  margin-top:5px;
-}
-
-.topright {
-  display:flex;
-  align-items:center;
-  gap:15px;
-  flex-wrap:wrap;
-  font-size:12px;
-  color:var(--muted);
-}
-
-.status {
-  padding:9px 14px;
-  border-radius:30px;
-  background:#1b3b4d;
-  color:var(--yellow);
-  border:1px solid #31566b;
-}
-
-.status.online {
-  color:var(--green);
-  background:#123b38;
-}
-
-.status.offline {
-  color:var(--red);
-}
-
-.shell {
-  max-width:1500px;
-  margin:auto;
-  padding:25px;
-  display:grid;
-  grid-template-columns:245px minmax(0,1fr);
-  gap:25px;
-}
-
-.sidebar {
-  background:#0d2639;
-  border:1px solid var(--line);
-  border-radius:22px;
-  padding:20px;
-  height:fit-content;
-  position:sticky;
-  top:105px;
-}
-
-.side-label {
-  color:#64869b;
-  font-size:11px;
-  font-weight:700;
-  letter-spacing:2px;
-  margin:5px 10px 15px;
-}
-
-.nav {
-  width:100%;
-  display:flex;
-  align-items:center;
-  gap:13px;
-  border:0;
-  background:transparent;
-  color:var(--muted);
-  padding:14px;
-  border-radius:12px;
-  cursor:pointer;
-  text-align:left;
-  font-size:13px;
-  font-weight:600;
-  transition:.25s;
-  margin-bottom:6px;
-}
-
-.nav:hover {
-  background:#183c53;
-  color:white;
-  transform:translateX(3px);
-}
-
-.nav.active {
-  color:#fff;
-  background:linear-gradient(110deg,#1478a6,#1599c3);
-  box-shadow:0 7px 22px #1599c344;
-}
-
-.side-note {
-  margin-top:30px;
-  padding:16px;
-  border-radius:14px;
-  background:#15364b;
-  border:1px solid #28536b;
-}
-
-.side-note b {
-  font-size:13px;
-}
-
-.side-note p,
-.side-note small {
-  color:var(--muted);
-  font-size:11px;
-  line-height:1.8;
-}
-
-main {
-  min-width:0;
-}
-
-.page {
-  display:none;
-}
-
-.page.active {
-  display:block;
-  animation:pageIn .4s ease both;
-}
-
-@keyframes pageIn {
-  from {
-    opacity:0;
-    transform:translateY(13px);
-  }
-  to {
-    opacity:1;
-    transform:translateY(0);
-  }
-}
-
-.heading {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:15px;
-  flex-wrap:wrap;
-  margin:8px 0 23px;
-}
-
-.eyebrow {
-  color:var(--cyan);
-  font-size:10px;
-  font-weight:800;
-  letter-spacing:3px;
-  margin:0 0 8px;
-}
-
-.heading h1 {
-  margin:0;
-  font-size:27px;
-}
-
-.muted {
-  color:var(--muted);
-  font-size:13px;
-  line-height:1.8;
-}
-
-.updated {
-  padding:12px 16px;
-  border:1px solid var(--line);
-  border-radius:12px;
-  background:#102b40;
-  color:var(--muted);
-  font-size:12px;
-}
-
-.updated b {
-  color:var(--cyan);
-  margin-left:5px;
-}
-
-.hero {
-  min-height:180px;
-  padding:30px;
-  border-radius:22px;
-  background:
-    radial-gradient(circle at 85% 20%,#56d9ee44,transparent 30%),
-    linear-gradient(115deg,#075078,#087fa3 60%,#0d526e);
-  border:1px solid #3cabc5;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  overflow:hidden;
-  position:relative;
-  box-shadow:0 15px 45px #00172455;
-}
-
-.eyebrow.light {
-  color:#9beeff;
-}
-
-.hero h2 {
-  font-size:27px;
-  margin:12px 0;
-}
-
-.hero p {
-  color:#c6eefa;
-  font-size:13px;
-}
-
-.hero-icon {
-  font-size:100px;
-  color:#ffffff28;
-  animation:float 4s ease-in-out infinite;
-}
-
-@keyframes float {
-  50% {transform:translateY(-12px)}
-}
-
-.metrics {
-  display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:16px;
-  margin:20px 0;
-}
-
-.metric,
-.panel {
-  background:linear-gradient(145deg,#112f44,#0d2639);
-  border:1px solid var(--line);
-  border-radius:19px;
-  padding:22px;
-  box-shadow:0 10px 30px #00152225;
-}
-
-.metric {
-  min-height:160px;
-  transition:.3s;
-}
-
-.metric:hover,
-.panel:hover {
-  border-color:#328db1;
-  transform:translateY(-2px);
-}
-
-.metric-top,
-.metric-foot {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:10px;
-}
-
-.metric-top {
-  font-size:13px;
-  color:var(--muted);
-}
-
-.metric-icon {
-  background:#17475c;
-  color:var(--cyan);
-  border-radius:10px;
-  padding:8px 11px;
-  font-size:11px;
-  font-weight:800;
-}
-
-.metric-value {
-  font-size:39px;
-  font-weight:800;
-  letter-spacing:-2px;
-  margin:17px 0;
-  font-variant-numeric:tabular-nums;
-}
-
-.metric-foot {
-  font-size:11px;
-  color:var(--muted);
-  flex-wrap:wrap;
-}
-
-.section-title {
-  margin:28px 0 13px;
-}
-
-.section-title h3,
-.panel h3 {
-  margin:0;
-  font-size:16px;
-}
-
-.sensor-row {
-  background:#102b40;
-  border:1px solid var(--line);
-  border-radius:14px;
-  padding:19px;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:10px;
-  font-size:13px;
-}
-
-.sensor-row div {
-  display:flex;
-  align-items:center;
-  gap:12px;
-}
-
-.dot {
-  width:10px;
-  height:10px;
-  border-radius:50%;
-  background:var(--yellow);
-  box-shadow:0 0 12px currentColor;
-}
-
-.dot.online {
-  background:var(--green);
-}
-
-.disclaimer {
-  font-size:11px;
-  line-height:1.9;
-  color:#7693a5;
-  margin-top:22px;
-}
-
-.panel {
-  margin-bottom:17px;
-}
-
-.panel h3 {
-  margin-bottom:16px;
-}
-
-.analysis-grid {
-  display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:13px;
-}
-
-.analysis-item {
-  padding:17px;
-  background:#173b52;
-  border:1px solid #2b566c;
-  border-radius:13px;
-  display:flex;
-  flex-direction:column;
-  gap:10px;
-}
-
-.analysis-item span {
-  color:var(--muted);
-  font-size:12px;
-}
-
-.analysis-item b {
-  font-size:24px;
-}
-
-.analysis-item small {
-  color:var(--cyan);
-}
-
-.risk-list {
-  display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:15px;
-  margin-bottom:20px;
-}
-
-.risk-item {
-  background:#102b40;
-  border:1px solid var(--line);
-  border-radius:16px;
-  padding:20px;
-  display:flex;
-  flex-direction:column;
-  gap:18px;
-  transition:.25s;
-}
-
-.risk-item b {
-  font-size:15px;
-}
-
-.risk-item p {
-  font-size:13px;
-  color:var(--muted);
-}
-
-.risk-item strong {
-  font-size:13px;
-}
-
-.risk-item.normal {
-  border-left:4px solid var(--green);
-}
-
-.risk-item.warning {
-  border-left:4px solid var(--yellow);
-}
-
-.risk-item.danger {
-  border-left:4px solid var(--red);
-}
-
-.normal strong {color:var(--green)}
-.warning strong {color:var(--yellow)}
-.danger strong {color:var(--red)}
-
-.panel ul {
-  color:var(--muted);
-  font-size:13px;
-  line-height:2.2;
-  padding-left:22px;
-}
-
-.table-wrap {
-  overflow-x:auto;
-}
-
-table {
-  width:100%;
-  border-collapse:collapse;
-  font-size:12px;
-  min-width:570px;
-}
-
-th,td {
-  text-align:left;
-  padding:16px 12px;
-  border-bottom:1px solid var(--line);
-}
-
-th {
-  color:var(--cyan);
-  background:#15364b;
-}
-
-td {
-  color:#c7dce8;
-}
-
-.empty {
-  text-align:center;
-  color:var(--muted);
-}
-
-.outline {
-  padding:11px 17px;
-  background:#12364c;
-  color:var(--cyan);
-  border:1px solid #2b6077;
-  border-radius:10px;
-  cursor:pointer;
-}
-
-.recommendations {
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:14px;
-}
-
-.recommendation-item {
-  display:flex;
-  align-items:center;
-  gap:15px;
-  margin:0;
-}
-
-.recommendation-item p {
-  font-size:13px;
-  line-height:1.8;
-  color:#c9dce8;
-}
-
-.recommend-number {
-  color:var(--cyan);
-  font-size:20px;
-  font-weight:800;
-}
-
-footer {
-  text-align:center;
-  color:#69899b;
-  font-size:11px;
-  padding:35px 0 15px;
-}
-
-/* INTRO */
-
-#intro {
-  position:fixed;
-  inset:0;
-  z-index:1000;
-  display:grid;
-  place-items:center;
-  text-align:center;
-  padding:25px;
-  overflow:hidden;
-  background:
-    radial-gradient(ellipse at 50% 100%,#0784a7,transparent 50%),
-    linear-gradient(145deg,#041827,#073d5b 60%,#08799b);
-  transition:opacity .7s,visibility .7s;
-}
-
-#intro.leaving {
-  opacity:0;
-  visibility:hidden;
-  pointer-events:none;
-}
-
-.intro-content {
-  position:relative;
-  z-index:2;
-  max-width:700px;
-  animation:introIn 1s ease both;
-}
-
-@keyframes introIn {
-  from {opacity:0;transform:translateY(25px)}
-  to {opacity:1;transform:translateY(0)}
-}
-
-.intro-mark {
-  width:90px;
-  height:90px;
-  border:1px solid #ffffff55;
-  border-radius:28px;
-  display:grid;
-  place-items:center;
-  margin:auto auto 25px;
-  font-size:45px;
-  background:#ffffff16;
-  color:var(--cyan);
-  box-shadow:0 0 45px #31c7e655;
-}
-
-.intro-kicker {
-  color:#8ceafa;
-  font-size:11px;
-  letter-spacing:4px;
-  font-weight:800;
-}
-
-.intro-content h1 {
-  font-size:clamp(42px,8vw,76px);
-  line-height:1.05;
-  letter-spacing:-4px;
-  margin:20px 0;
-}
-
-.intro-content h1 span {
-  color:var(--cyan);
-}
-
-.intro-content p {
-  color:#c3e6f0;
-  font-size:15px;
-  line-height:2;
-  margin-bottom:30px;
-}
-
-.start-btn {
-  border:0;
-  border-radius:50px;
-  padding:17px 38px;
-  background:linear-gradient(110deg,#b5f5ff,#48c9ed);
-  color:#073047;
-  font-weight:800;
-  font-size:13px;
-  letter-spacing:2px;
-  cursor:pointer;
-  box-shadow:0 12px 35px #00172577;
-  transition:.3s;
-}
-
-.start-btn:hover {
-  transform:translateY(-4px);
-  box-shadow:0 18px 45px #00172599;
-}
-
-.intro-foot {
-  color:#8cb9c8;
-  font-size:10px;
-  margin-top:30px;
-  letter-spacing:2px;
-}
-
-.orb {
-  position:absolute;
-  border-radius:50%;
-  border:1px solid #b8edff25;
-  background:#b8edff0a;
-  animation:float 8s infinite ease-in-out;
-}
-
-.orb.one {
-  width:180px;
-  height:180px;
-  left:8%;
-  top:15%;
-}
-
-.orb.two {
-  width:100px;
-  height:100px;
-  right:10%;
-  bottom:15%;
-  animation-delay:-3s;
-}
-
-#appShell {
-  opacity:0;
-  transform:translateY(12px);
-  transition:.7s;
-}
-
-#appShell.ready {
-  opacity:1;
-  transform:none;
-}
-
-@media(max-width:900px) {
-  .shell {
-    grid-template-columns:1fr;
-  }
-
-  .sidebar {
-    position:relative;
-    top:0;
-    display:flex;
-    overflow-x:auto;
-    align-items:center;
-    gap:5px;
-    padding:10px;
-  }
-
-  .side-label,
-  .side-note {
-    display:none;
-  }
-
-  .nav {
-    width:auto;
-    flex:0 0 auto;
-    margin:0;
-  }
-
-  .metrics {
-    grid-template-columns:1fr;
-  }
-
-  .risk-list {
-    grid-template-columns:1fr;
-  }
-}
-
-@media(max-width:600px) {
-  .topbar {
-    padding:14px;
-  }
-
-  .shell {
-    padding:13px;
-    gap:15px;
-  }
-
-  .brand b {
-    font-size:12px;
-  }
-
-  .topright {
-    font-size:10px;
-  }
-
-  .heading h1 {
-    font-size:22px;
-  }
-
-  .hero {
-    padding:22px;
-  }
-
-  .hero h2 {
-    font-size:21px;
-  }
-
-  .hero-icon {
-    font-size:65px;
-  }
-
-  .analysis-grid,
-  .recommendations {
-    grid-template-columns:1fr;
-  }
-
-  .intro-content h1 {
-    letter-spacing:-2px;
-  }
-}
-
-@media(prefers-reduced-motion:reduce) {
-  *,*:before,*:after {
-    animation:none!important;
-    transition:none!important;
-  }
-}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#071b2d">
+  <title>AI Water Monitor</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    :root {
+      --bg: #071b2d;
+      --panel: rgba(15, 43, 64, .78);
+      --line: rgba(148, 207, 230, .13);
+      --text: #eafaff;
+      --muted: #91afc0;
+      --cyan: #42d9ed;
+      --blue: #398cff;
+      --green: #39dca0;
+      --yellow: #ffc85c;
+      --red: #ff657c;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      font-family: 'Kanit', sans-serif;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(24, 156, 197, .18), transparent 30%),
+        radial-gradient(circle at 85% 80%, rgba(46, 105, 210, .18), transparent 35%),
+        linear-gradient(135deg, #061523, #0a2940 55%, #071b2d);
+      overflow-x: hidden;
+    }
+
+    button { font: inherit; cursor: pointer; }
+
+    .background-glow {
+      position: fixed;
+      width: 380px;
+      height: 380px;
+      border-radius: 50%;
+      filter: blur(100px);
+      opacity: .15;
+      pointer-events: none;
+      animation: floatGlow 12s ease-in-out infinite alternate;
+    }
+
+    .glow-one { background: #16c7e8; top: -130px; left: -120px; }
+    .glow-two { background: #3979ff; bottom: -150px; right: -100px; animation-delay: -5s; }
+
+    @keyframes floatGlow {
+      from { transform: translate(0, 0); }
+      to { transform: translate(65px, 45px); }
+    }
+
+    /* INTRO */
+    #intro {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .intro-card {
+      width: min(760px, 100%);
+      text-align: center;
+      padding: 65px 35px;
+      border: 1px solid rgba(111, 220, 244, .2);
+      border-radius: 32px;
+      background: rgba(7, 29, 47, .72);
+      backdrop-filter: blur(22px);
+      box-shadow: 0 25px 90px rgba(0, 0, 0, .3);
+      animation: introIn .9s ease both;
+    }
+
+    @keyframes introIn {
+      from { opacity: 0; transform: translateY(30px) scale(.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .water-logo {
+      width: 100px;
+      height: 100px;
+      margin: 0 auto 25px;
+      display: grid;
+      place-items: center;
+      border-radius: 30px;
+      font-size: 48px;
+      background: linear-gradient(145deg, #27d7e9, #347dff);
+      box-shadow: 0 12px 45px rgba(35, 184, 232, .3);
+    }
+
+    .intro-card h1 {
+      font-family: 'Outfit', sans-serif;
+      font-size: clamp(36px, 7vw, 65px);
+      line-height: 1.05;
+      margin: 0;
+      letter-spacing: -2px;
+    }
+
+    .intro-card h1 span { color: var(--cyan); }
+
+    .intro-card p {
+      color: var(--muted);
+      max-width: 530px;
+      margin: 22px auto 32px;
+      line-height: 1.9;
+    }
+
+    .start-btn {
+      border: 0;
+      color: #062033;
+      font-weight: 700;
+      padding: 15px 42px;
+      border-radius: 15px;
+      background: linear-gradient(110deg, #4ce4e9, #5b9dff);
+      box-shadow: 0 10px 35px rgba(49, 193, 228, .24);
+      transition: .25s;
+    }
+
+    .start-btn:hover { transform: translateY(-4px); box-shadow: 0 15px 40px rgba(49, 193, 228, .4); }
+
+    .intro-caption {
+      margin-top: 30px;
+      font-size: 12px;
+      color: #66899e;
+      letter-spacing: 2px;
+      font-family: 'Outfit', sans-serif;
+    }
+
+    /* APP */
+    #app {
+      display: none;
+      min-height: 100vh;
+      position: relative;
+      z-index: 1;
+    }
+
+    #app.visible { display: block; animation: appIn .55s ease both; }
+
+    @keyframes appIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 255px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    aside {
+      padding: 25px 18px;
+      border-right: 1px solid var(--line);
+      background: rgba(5, 22, 36, .72);
+      backdrop-filter: blur(18px);
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 5px 8px 28px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand-icon {
+      width: 43px;
+      height: 43px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, #31d9e7, #367dff);
+      font-size: 23px;
+    }
+
+    .brand-name { font-family: 'Outfit', sans-serif; font-weight: 700; }
+    .brand-name small { display: block; color: var(--muted); font-size: 10px; letter-spacing: 2px; }
+
+    .nav-label {
+      color: #66899e;
+      font-size: 11px;
+      letter-spacing: 2px;
+      margin: 28px 10px 12px;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      width: 100%;
+      text-align: left;
+      color: #9bb7c8;
+      border: 1px solid transparent;
+      background: transparent;
+      border-radius: 13px;
+      padding: 13px 14px;
+      margin: 5px 0;
+      transition: .22s ease;
+    }
+
+    .nav:hover, .nav.active {
+      color: #eafaff;
+      border-color: rgba(66, 217, 237, .18);
+      background: linear-gradient(100deg, rgba(54, 192, 218, .17), rgba(57, 140, 255, .08));
+      transform: translateX(3px);
+    }
+
+    .nav-icon { font-size: 18px; width: 23px; text-align: center; }
+
+    .sidebar-bottom {
+      position: absolute;
+      bottom: 22px;
+      left: 20px;
+      right: 20px;
+      border-top: 1px solid var(--line);
+      padding-top: 17px;
+      color: #66899e;
+      font-size: 12px;
+    }
+
+    main { min-width: 0; padding: 28px clamp(18px, 4vw, 48px); }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      margin-bottom: 35px;
+    }
+
+    .topbar h2 { margin: 0; font-size: 23px; font-weight: 600; }
+    .topbar p { margin: 3px 0 0; color: var(--muted); font-size: 12px; }
+
+    .top-actions { display: flex; align-items: center; gap: 12px; }
+
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 13px;
+      border-radius: 30px;
+      border: 1px solid var(--line);
+      background: rgba(15, 43, 64, .75);
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .status-dot, .sensor-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--yellow);
+      display: inline-block;
+    }
+
+    .status.online .status-dot, .sensor-dot.online { background: var(--green); box-shadow: 0 0 12px var(--green); }
+    .status.offline .status-dot, .sensor-dot.offline { background: var(--red); }
+
+    .page { display: none; animation: pageIn .35s ease both; }
+    .page.active { display: block; }
+
+    @keyframes pageIn {
+      from { opacity: 0; transform: translateY(9px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-heading { margin-bottom: 22px; }
+    .section-heading h1 { margin: 0; font-size: 27px; }
+    .section-heading p { color: var(--muted); margin: 5px 0 0; font-size: 13px; }
+
+    .overview {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 22px;
+      background: var(--panel);
+      box-shadow: 0 12px 40px rgba(0,0,0,.12);
+      backdrop-filter: blur(14px);
+      transition: border-color .25s, transform .25s;
+    }
+
+    .panel:hover { border-color: rgba(66, 217, 237, .28); }
+
+    .overall-panel {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 155px;
+      gap: 15px;
+      background: linear-gradient(120deg, rgba(22, 102, 128, .32), rgba(20, 55, 88, .55));
+    }
+
+    .eyebrow { color: var(--muted); font-size: 12px; letter-spacing: 1px; }
+    .overall-panel h2 { font-size: 27px; margin: 8px 0 4px; }
+    .overall-panel p { margin: 0; color: var(--muted); font-size: 12px; }
+
+    .overall-icon {
+      width: 75px;
+      height: 75px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      border-radius: 24px;
+      font-size: 34px;
+      background: rgba(56, 208, 220, .12);
+    }
+
+    .mini-info { display: flex; flex-direction: column; justify-content: center; }
+    .mini-info strong { font-family: 'Outfit'; font-size: 27px; }
+    .mini-info span { color: var(--muted); font-size: 12px; }
+
+    .sensor-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 17px;
+      margin-bottom: 20px;
+    }
+
+    .sensor-card { position: relative; overflow: hidden; min-height: 175px; }
+    .sensor-card::after {
+      content: "";
+      position: absolute;
+      width: 100px;
+      height: 100px;
+      right: -40px;
+      bottom: -45px;
+      border-radius: 50%;
+      background: rgba(66, 217, 237, .07);
+    }
+
+    .sensor-top { display: flex; align-items: center; justify-content: space-between; }
+    .sensor-icon { font-size: 24px; }
+    .sensor-name { color: var(--muted); font-size: 13px; }
+    .sensor-value { font-family: 'Outfit'; font-size: 36px; font-weight: 700; margin: 14px 0 0; }
+    .sensor-unit { color: var(--muted); font-size: 12px; margin-left: 5px; }
+    .sensor-state { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+    .bottom-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 17px; }
+    .panel-title { margin: 0 0 15px; font-size: 16px; font-weight: 500; }
+    .muted { color: var(--muted); }
+
+    .analysis-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+    .analysis-item { padding: 14px; border-radius: 13px; background: rgba(5, 24, 39, .55); }
+    .analysis-item span { display: block; color: var(--muted); font-size: 11px; }
+    .analysis-item strong { display: block; margin-top: 5px; font-size: 18px; }
+
+    .risk-list, .recommendation-list { display: grid; gap: 12px; }
+    .risk-item, .recommendation-item {
+      padding: 15px;
+      border-radius: 13px;
+      border: 1px solid var(--line);
+      background: rgba(5, 24, 39, .48);
+    }
+
+    .risk-item strong, .recommendation-item strong { display: block; margin-bottom: 4px; }
+    .risk-item p, .recommendation-item p { margin: 0; font-size: 12px; color: var(--muted); line-height: 1.7; }
+    .risk-item.danger { border-left: 3px solid var(--red); }
+    .risk-item.warning { border-left: 3px solid var(--yellow); }
+    .risk-item.normal { border-left: 3px solid var(--green); }
+
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 650px; }
+    th, td { padding: 14px 12px; text-align: left; border-bottom: 1px solid var(--line); font-size: 12px; }
+    th { color: var(--muted); font-weight: 500; }
+    td { color: #d9edf5; }
+
+    .refresh-btn {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 14px;
+      background: rgba(48, 150, 190, .12);
+      color: var(--cyan);
+      font-size: 12px;
+    }
+
+    .page-header-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+    .empty-state { padding: 25px; text-align: center; color: var(--muted); font-size: 13px; }
+
+    footer {
+      color: #63869a;
+      font-size: 11px;
+      border-top: 1px solid var(--line);
+      margin-top: 40px;
+      padding: 18px 0 5px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 210px minmax(0, 1fr); }
+      .overview { grid-template-columns: 1fr; }
+      .sensor-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 650px) {
+      .layout { display: block; }
+      aside { position: relative; height: auto; padding: 13px; border-right: 0; border-bottom: 1px solid var(--line); }
+      .brand { padding: 3px 8px 12px; }
+      .nav-label, .sidebar-bottom { display: none; }
+      .nav-list { display: flex; overflow-x: auto; gap: 5px; padding-top: 9px; }
+      .nav { width: auto; flex-shrink: 0; margin: 0; padding: 10px 12px; font-size: 12px; }
+      .nav:hover, .nav.active { transform: none; }
+      main { padding: 20px 14px; }
+      .topbar { margin-bottom: 25px; align-items: flex-start; }
+      .topbar h2 { font-size: 18px; }
+      .status { font-size: 10px; padding: 7px 9px; }
+      .bottom-grid { grid-template-columns: 1fr; }
+      .intro-card { padding: 45px 22px; }
+      .overall-panel { padding: 18px; }
+      .overall-panel h2 { font-size: 22px; }
+      footer { flex-direction: column; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
 </head>
 
 <body>
+  <div class="background-glow glow-one"></div>
+  <div class="background-glow glow-two"></div>
 
-<!-- INTRO -->
-<section id="intro">
-  <div class="orb one"></div>
-  <div class="orb two"></div>
-
-  <div class="intro-content">
-    <div class="intro-mark">◉</div>
-    <div class="intro-kicker">SMART ENVIRONMENT · IOT SYSTEM</div>
-
-    <h1>AI WATER<br><span>MONITOR</span></h1>
-
-    <p>
-      ระบบเฝ้าระวังคุณภาพน้ำเสียชุมชน<br>
-      ติดตาม วิเคราะห์ และแสดงผลข้อมูลจากเซนเซอร์แบบเรียลไทม์
-    </p>
-
-    <button class="start-btn" id="startBtn">
-      LET'S START →
-    </button>
-
-    <div class="intro-foot">
-      REAL-TIME WATER QUALITY MONITORING
+  <!-- INTRO SCREEN -->
+  <section id="intro">
+    <div class="intro-card">
+      <div class="water-logo">💧</div>
+      <h1>AI WATER<br><span>MONITOR</span></h1>
+      <p>
+        ระบบตรวจสอบและติดตามคุณภาพน้ำแบบเรียลไทม์
+        ด้วยเทคโนโลยี IoT พร้อมวิเคราะห์ระดับความเสี่ยง
+        เพื่อช่วยเฝ้าระวังคุณภาพน้ำในชุมชน
+      </p>
+      <button class="start-btn" id="startBtn">LET'S START &nbsp; →</button>
+      <div class="intro-caption">SMART WATER QUALITY MONITORING SYSTEM</div>
     </div>
-  </div>
-</section>
-
-<!-- APPLICATION -->
-<div id="appShell">
-
-<header class="topbar">
-  <div class="brand">
-    <div class="brandmark">W</div>
-    <div>
-      <b>AI WATER MONITOR</b>
-      <small>ระบบติดตามคุณภาพน้ำชุมชน</small>
-    </div>
-  </div>
-
-  <div class="topright">
-    <span id="connection" class="status offline">
-      ● ยังไม่เชื่อมต่อ
-    </span>
-    <span id="lastUpdated">ยังไม่มีข้อมูล</span>
-  </div>
-</header>
-
-<div class="shell">
-
-<!-- SIDEBAR -->
-<aside class="sidebar">
-  <div class="side-label">เมนูหลัก</div>
-
-  <button class="nav active" data-page="dashboard">▦ <span>Dashboard</span></button>
-  <button class="nav" data-page="analysis">⌁ <span>AI Analysis</span></button>
-  <button class="nav" data-page="risk">◉ <span>Risk Level</span></button>
-  <button class="nav" data-page="history">▤ <span>History</span></button>
-  <button class="nav" data-page="recommend">✦ <span>AI Recommendation</span></button>
-
-  <div class="side-note">
-    <b>สถานะระบบ</b>
-    <p>ข้อมูลจะอัปเดตอัตโนมัติเมื่อ ESP32 ส่งข้อมูลเข้าสู่ฐานข้อมูล</p>
-    <small>เกณฑ์ประเมินเบื้องต้นสำหรับโครงงาน</small>
-  </div>
-</aside>
-
-<main>
-
-<!-- DASHBOARD -->
-<section class="page active" id="page-dashboard">
-
-  <div class="heading">
-    <div>
-      <p class="eyebrow">OVERVIEW</p>
-      <h1>ภาพรวมคุณภาพน้ำ</h1>
-      <p class="muted">ติดตามค่าจากเซนเซอร์แบบเรียลไทม์</p>
-    </div>
-
-    <div class="updated">
-      อัปเดตล่าสุด <b id="updatedText">—</b>
-    </div>
-  </div>
-
-  <div class="hero">
-    <div>
-      <span class="eyebrow light">WATER STATUS</span>
-      <h2 id="overallText">รอรับข้อมูลจากเซนเซอร์</h2>
-      <p id="overallSub">เชื่อมต่อ ESP32 เพื่อเริ่มติดตามคุณภาพน้ำ</p>
-    </div>
-    <div class="hero-icon">≈</div>
-  </div>
-
-  <div class="metrics">
-
-    <article class="metric">
-      <div class="metric-top">
-        <span>ค่า pH</span>
-        <span class="metric-icon">pH</span>
-      </div>
-      <div class="metric-value" id="phValue">--</div>
-      <div class="metric-foot">
-        <span id="phState">ยังไม่มีข้อมูล</span>
-        <span>เกณฑ์ 6.5–8.5</span>
-      </div>
-    </article>
-
-    <article class="metric">
-      <div class="metric-top">
-        <span>TDS</span>
-        <span class="metric-icon">mg/L</span>
-      </div>
-      <div class="metric-value" id="tdsValue">--</div>
-      <div class="metric-foot">
-        <span id="tdsState">ยังไม่มีข้อมูล</span>
-        <span>เฝ้าระวัง ≥ 500</span>
-      </div>
-    </article>
-
-    <article class="metric">
-      <div class="metric-top">
-        <span>ความขุ่น</span>
-        <span class="metric-icon">NTU</span>
-      </div>
-      <div class="metric-value" id="turbidityValue">--</div>
-      <div class="metric-foot">
-        <span id="turbidityState">ยังไม่มีข้อมูล</span>
-        <span>เฝ้าระวัง ≥ 5</span>
-      </div>
-    </article>
-
-  </div>
-
-  <div class="section-title">
-    <h3>สถานะเซนเซอร์</h3>
-    <p class="muted">ค่าที่ไม่มีข้อมูลจะแสดงเป็น —</p>
-  </div>
-
-  <div class="sensor-row">
-    <div>
-      <span class="dot" id="sensorDot"></span>
-      <b>ESP32 Controller</b>
-    </div>
-    <span id="sensorStatus">รอการเชื่อมต่อ</span>
-  </div>
-
-  <p class="disclaimer">
-    หมายเหตุ: ค่าที่แสดงเป็นข้อมูลจากเซนเซอร์และเกณฑ์คัดกรองเบื้องต้น
-    ไม่ใช่ผลตรวจจากห้องปฏิบัติการ และไม่สามารถยืนยันความปลอดภัยของน้ำได้
-  </p>
-
-</section>
-
-<!-- ANALYSIS -->
-<section class="page" id="page-analysis">
-
-  <div class="heading">
-    <div>
-      <p class="eyebrow">SMART INSIGHT</p>
-      <h1>AI Analysis</h1>
-      <p class="muted">สรุปแนวโน้มจากข้อมูลที่ได้รับ</p>
-    </div>
-  </div>
-
-  <div class="panel">
-    <h3>ผลการวิเคราะห์เบื้องต้น</h3>
-    <p id="analysisText" class="muted">
-      ยังไม่มีข้อมูลเพียงพอสำหรับการวิเคราะห์
-    </p>
-  </div>
-
-  <div class="panel">
-    <h3>ค่าล่าสุด</h3>
-    <div id="analysisValues" class="analysis-grid"></div>
-  </div>
-
-</section>
-
-<!-- RISK -->
-<section class="page" id="page-risk">
-
-  <div class="heading">
-    <div>
-      <p class="eyebrow">RISK MONITOR</p>
-      <h1>ระดับความเสี่ยง</h1>
-      <p class="muted">ประเมินจากค่าที่มีข้อมูลเท่านั้น</p>
-    </div>
-  </div>
-
-  <div id="riskList" class="risk-list"></div>
-
-  <div class="panel">
-    <h3>หลักเกณฑ์ที่ใช้</h3>
-    <ul>
-      <li>pH นอกช่วง 6.5–8.5: แจ้งเตือน</li>
-      <li>TDS ตั้งแต่ 500 mg/L: เฝ้าระวัง; ตั้งแต่ 1,000 mg/L: อันตราย</li>
-      <li>ความขุ่นตั้งแต่ 5 NTU: เฝ้าระวัง; ตั้งแต่ 10 NTU: อันตราย</li>
-    </ul>
-  </div>
-
-</section>
-
-<!-- HISTORY -->
-<section class="page" id="page-history">
-
-  <div class="heading">
-    <div>
-      <p class="eyebrow">DATA LOG</p>
-      <h1>ประวัติข้อมูล</h1>
-      <p class="muted">รายการข้อมูลที่ ESP32 ส่งเข้าระบบ</p>
-    </div>
-
-    <button class="outline" id="refreshBtn">↻ รีเฟรช</button>
-  </div>
-
-  <div class="panel table-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th>วันและเวลา</th>
-          <th>pH</th>
-          <th>TDS (mg/L)</th>
-          <th>ความขุ่น (NTU)</th>
-        </tr>
-      </thead>
-      <tbody id="historyBody">
-        <tr>
-          <td colspan="4" class="empty">ยังไม่มีข้อมูล</td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-
-</section>
-
-<!-- RECOMMENDATION -->
-<section class="page" id="page-recommend">
-
-  <div class="heading">
-    <div>
-      <p class="eyebrow">NEXT ACTION</p>
-      <h1>AI Recommendation</h1>
-      <p class="muted">คำแนะนำตามค่าที่ตรวจวัดได้</p>
-    </div>
-  </div>
-
-  <div id="recommendations" class="recommendations">
-    <div class="panel">รอข้อมูลจากเซนเซอร์</div>
-  </div>
-
-</section>
-
-<footer>
-  AI WATER MONITOR · Student Project ·
-  <span id="footerStatus">Firebase ยังไม่ได้ตั้งค่า</span>
-</footer>
-
-</main>
-</div>
-</div>
-
-<!-- FIREBASE + APPLICATION JS -->
-
-<script type="module">
-
-import { initializeApp } from
-"https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-
-import {
-  getDatabase,
-  ref,
-  onValue
-} from
-"https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
-
-import {
-  getAuth,
-  signInAnonymously
-} from
-"https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-
-// =====================================
-// FIREBASE CONFIG
-// =====================================
-
-const firebaseConfig = {
-  apiKey: "AIzaSyDzggmXC5nZJP53s10xJRApKWEMX4QnMm4",
-  authDomain: "ai-water-monitor.firebaseapp.com",
-  databaseURL: "https://ai-water-monitor-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "ai-water-monitor",
-  storageBucket: "ai-water-monitor.firebasestorage.app",
-  messagingSenderId: "579705294876",
-  appId: "1:579705294876:web:b59fe0a693afa4a6eb8fd9",
-  measurementId: "G-7ZBKJV2KXL"
-};
-
-// =====================================
-// INITIALIZE FIREBASE
-// =====================================
-
-const app = initializeApp(firebaseConfig);
-const db = getDatabase(app);
-const auth = getAuth(app);
-
-const waterRef = ref(db, "water-monitor");
-
-const $ = id => document.getElementById(id);
-
-let values = {
-  ph: null,
-  tds: null,
-  turbidity: null
-};
-
-let historyData = [];
-let lastDataKey = "";
-let hasReceivedData = false;
-
-// =====================================
-// HELPERS
-// =====================================
-
-function toNumber(value) {
-  if (
-    value === null ||
-    value === undefined ||
-    value === "" ||
-    value === "--"
-  ) return null;
-
-  const n = Number(value);
-
-  return Number.isFinite(n) ? n : null;
-}
-
-function format(value, digits = 1) {
-  return value === null ? "--" : value.toFixed(digits);
-}
-
-function setText(id, value) {
-  const element = $(id);
-  if (element) element.textContent = value;
-}
-
-// =====================================
-// CONNECTION
-// =====================================
-
-function setConnection(message, online = false) {
-
-  const el = $("connection");
-
-  el.textContent = "● " + message;
-
-  el.className = online
-    ? "status online"
-    : "status offline";
-
-  $("footerStatus").textContent = online
-    ? "Firebase Connected"
-    : message;
-
-  $("sensorStatus").textContent = message;
-
-  $("sensorDot").classList.toggle("online", online);
-}
-
-// =====================================
-// ASSESS
-// =====================================
-
-function assess(value, type) {
-
-  if (value === null) {
-    return { level:"ไม่มีข้อมูล", risk:0 };
-  }
-
-  if (type === "ph") {
-
-    if (value < 6.5 || value > 8.5)
-      return { level:"ผิดปกติ", risk:2 };
-
-    return { level:"ปกติ", risk:0 };
-  }
-
-  if (type === "tds") {
-
-    if (value >= 1000)
-      return { level:"อันตราย", risk:2 };
-
-    if (value >= 500)
-      return { level:"เฝ้าระวัง", risk:1 };
-
-    return { level:"ปกติ", risk:0 };
-  }
-
-  if (type === "turbidity") {
-
-    if (value >= 10)
-      return { level:"อันตราย", risk:2 };
-
-    if (value >= 5)
-      return { level:"เฝ้าระวัง", risk:1 };
-
-    return { level:"ปกติ", risk:0 };
-  }
-}
-
-// =====================================
-// OVERALL
-// =====================================
-
-function getOverall() {
-
-  const checks = [
-    assess(values.ph, "ph"),
-    assess(values.tds, "tds"),
-    assess(values.turbidity, "turbidity")
-  ];
-
-  const available = checks.filter(
-    x => x.level !== "ไม่มีข้อมูล"
-  );
-
-  if (!available.length) {
-    return {
-      level:"รอรับข้อมูลจากเซนเซอร์",
-      risk:0,
-      count:0
-    };
-  }
-
-  const risk = Math.max(
-    ...available.map(x => x.risk)
-  );
-
-  return {
-    level:
-      risk === 2
-        ? "พบความผิดปกติ"
-        : risk === 1
-          ? "เฝ้าระวังคุณภาพน้ำ"
-          : "อยู่ในช่วงปกติ",
-
-    risk,
-    count:available.length
-  };
-}
-
-// =====================================
-// DASHBOARD
-// =====================================
-
-function renderDashboard() {
-
-  const overall = getOverall();
-
-  setText("phValue", format(values.ph));
-  setText("tdsValue", format(values.tds, 0));
-  setText("turbidityValue", format(values.turbidity));
-
-  setText(
-    "phState",
-    assess(values.ph, "ph").level
-  );
-
-  setText(
-    "tdsState",
-    assess(values.tds, "tds").level
-  );
-
-  setText(
-    "turbidityState",
-    assess(values.turbidity, "turbidity").level
-  );
-
-  setText("overallText", overall.level);
-
-  setText(
-    "overallSub",
-    overall.count
-      ? `ได้รับข้อมูล ${overall.count}/3 รายการ`
-      : "กำลังรอข้อมูลจาก ESP32"
-  );
-
-  const now = new Date().toLocaleString("th-TH");
-
-  setText("updatedText", now);
-  setText("lastUpdated", "อัปเดตล่าสุด " + now);
-
-  renderAnalysis();
-  renderRisk();
-  renderRecommendations();
-}
-
-// =====================================
-// ANALYSIS
-// =====================================
-
-function renderAnalysis() {
-
-  const overall = getOverall();
-
-  let message =
-    "ยังไม่มีข้อมูลเพียงพอสำหรับการวิเคราะห์";
-
-  if (overall.count) {
-
-    if (overall.risk === 2) {
-
-      message =
-        "ตรวจพบค่าที่ผิดปกติตามเกณฑ์ต้นแบบ ควรตรวจสอบเซนเซอร์และเก็บตัวอย่างน้ำเพื่อตรวจยืนยัน";
-
-    } else if (overall.risk === 1) {
-
-      message =
-        "ตรวจพบค่าที่อยู่ในระดับเฝ้าระวัง ควรติดตามข้อมูลอย่างต่อเนื่อง";
-
-    } else {
-
-      message =
-        "ค่าที่ได้รับยังอยู่ในช่วงเกณฑ์สาธิต ไม่พบค่าที่เกินเกณฑ์คัดกรองเบื้องต้น แต่ไม่สามารถยืนยันความปลอดภัยของน้ำได้";
-    }
-  }
-
-  setText("analysisText", message);
-
-  const items = [
-    ["pH", values.ph, "ph"],
-    ["TDS", values.tds, "tds"],
-    ["ความขุ่น", values.turbidity, "turbidity"]
-  ];
-
-  $("analysisValues").innerHTML = items.map(
-    ([name, value, type]) => {
-
-      const result = assess(value, type);
-
-      return `
-        <div class="analysis-item">
-          <span>${name}</span>
-          <b>${value === null ? "--" : value}</b>
-          <small>${result.level}</small>
+  </section>
+
+  <!-- MAIN APPLICATION -->
+  <div id="app">
+    <div class="layout">
+
+      <aside>
+        <div class="brand">
+          <div class="brand-icon">💧</div>
+          <div class="brand-name">
+            AI WATER MONITOR
+            <small>SMART MONITORING</small>
+          </div>
         </div>
-      `;
-    }
-  ).join("");
-}
 
-// =====================================
-// RISK
-// =====================================
+        <div class="nav-label">MAIN MENU</div>
 
-function renderRisk() {
-
-  const items = [
-    {
-      name:"pH",
-      value:values.ph,
-      unit:"",
-      type:"ph"
-    },
-    {
-      name:"TDS",
-      value:values.tds,
-      unit:"mg/L",
-      type:"tds"
-    },
-    {
-      name:"ความขุ่น",
-      value:values.turbidity,
-      unit:"NTU",
-      type:"turbidity"
-    }
-  ];
-
-  $("riskList").innerHTML = items.map(item => {
-
-    const result = assess(item.value, item.type);
-
-    const color =
-      result.risk === 2
-        ? "danger"
-        : result.risk === 1
-          ? "warning"
-          : "normal";
-
-    return `
-      <div class="risk-item ${color}">
-        <div>
-          <b>${item.name}</b>
-          <p>${item.value === null
-            ? "ยังไม่มีข้อมูล"
-            : `${item.value} ${item.unit}`
-          }</p>
+        <div class="nav-list">
+          <button class="nav active" data-page="dashboard">
+            <span class="nav-icon">▦</span> Dashboard
+          </button>
+          <button class="nav" data-page="analysis">
+            <span class="nav-icon">◈</span> AI Analysis
+          </button>
+          <button class="nav" data-page="risk">
+            <span class="nav-icon">⚠</span> Risk Level
+          </button>
+          <button class="nav" data-page="history">
+            <span class="nav-icon">◷</span> History
+          </button>
+          <button class="nav" data-page="recommend">
+            <span class="nav-icon">✦</span> AI Recommendation
+          </button>
         </div>
-        <strong>${result.level}</strong>
-      </div>
-    `;
-  }).join("");
-}
 
-// =====================================
-// RECOMMENDATIONS
-// =====================================
+        <div class="sidebar-bottom">
+          <div>IoT WATER QUALITY SYSTEM</div>
+          <div style="margin-top:6px">Version 1.0.0</div>
+        </div>
+      </aside>
 
-function renderRecommendations() {
+      <main>
+        <header class="topbar">
+          <div>
+            <h2>AI Water Monitor</h2>
+            <p>ระบบติดตามคุณภาพน้ำแบบเรียลไทม์</p>
+          </div>
 
-  const tips = [];
+          <div class="top-actions">
+            <div class="status offline" id="connection">
+              <span class="status-dot"></span>
+              <span id="connectionText">กำลังเชื่อมต่อ</span>
+            </div>
+          </div>
+        </header>
 
-  if (values.ph === null) {
-    tips.push("รอข้อมูล pH จากเซนเซอร์");
-  } else if (assess(values.ph, "ph").risk) {
-    tips.push("ตรวจสอบหัววัด pH และสอบเทียบก่อนวัดซ้ำ");
-  } else {
-    tips.push("ติดตามค่า pH อย่างต่อเนื่อง");
-  }
+        <!-- DASHBOARD -->
+        <section class="page active" id="page-dashboard">
+          <div class="section-heading">
+            <h1>Dashboard Overview</h1>
+            <p>ภาพรวมคุณภาพน้ำจากเซนเซอร์ ESP32</p>
+          </div>
 
-  if (values.tds === null) {
-    tips.push("รอข้อมูล TDS จากเซนเซอร์");
-  } else if (values.tds >= 1000) {
-    tips.push("ค่า TDS สูง ควรตรวจสอบแหล่งสารละลายในน้ำ");
-  } else if (values.tds >= 500) {
-    tips.push("ค่า TDS เริ่มสูง ควรเก็บข้อมูลเพิ่มเติม");
-  } else {
-    tips.push("ติดตามค่า TDS อย่างต่อเนื่อง");
-  }
+          <div class="overview">
+            <div class="panel overall-panel">
+              <div>
+                <div class="eyebrow">OVERALL WATER STATUS</div>
+                <h2 id="overallText">กำลังรอข้อมูล</h2>
+                <p id="overallSub">รอรับข้อมูลจากอุปกรณ์ ESP32</p>
+              </div>
+              <div class="overall-icon" id="overallIcon">💧</div>
+            </div>
 
-  if (values.turbidity === null) {
-    tips.push("รอข้อมูลความขุ่นจากเซนเซอร์");
-  } else if (values.turbidity >= 10) {
-    tips.push("ความขุ่นสูง ควรตรวจสอบและเก็บตัวอย่างน้ำ");
-  } else if (values.turbidity >= 5) {
-    tips.push("ควรติดตามการเปลี่ยนแปลงของความขุ่น");
-  } else {
-    tips.push("ติดตามค่าความขุ่นอย่างต่อเนื่อง");
-  }
+            <div class="panel mini-info">
+              <span class="eyebrow">LAST UPDATE</span>
+              <strong id="lastUpdated">--:--:--</strong>
+              <span id="updatedText">ยังไม่มีข้อมูล</span>
+            </div>
+          </div>
 
-  tips.push(
-    "ควรตรวจยืนยันผลด้วยเครื่องมือมาตรฐานในห้องปฏิบัติการ"
-  );
+          <div class="sensor-grid">
+            <div class="panel sensor-card">
+              <div class="sensor-top">
+                <span class="sensor-name">pH VALUE</span>
+                <span class="sensor-icon">🧪</span>
+              </div>
+              <div class="sensor-value" id="phValue">--</div>
+              <div class="sensor-state" id="phState">รอข้อมูลเซนเซอร์</div>
+            </div>
 
-  $("recommendations").innerHTML = tips.map(
-    (tip, index) => `
-      <div class="panel recommendation-item">
-        <span class="recommend-number">
-          ${String(index + 1).padStart(2, "0")}
-        </span>
-        <p>${tip}</p>
-      </div>
-    `
-  ).join("");
-}
+            <div class="panel sensor-card">
+              <div class="sensor-top">
+                <span class="sensor-name">TDS VALUE</span>
+                <span class="sensor-icon">💧</span>
+              </div>
+              <div class="sensor-value">
+                <span id="tdsValue">--</span>
+                <span class="sensor-unit">ppm</span>
+              </div>
+              <div class="sensor-state" id="tdsState">รอข้อมูลเซนเซอร์</div>
+            </div>
 
-// =====================================
-// HISTORY
-// =====================================
+            <div class="panel sensor-card">
+              <div class="sensor-top">
+                <span class="sensor-name">TURBIDITY</span>
+                <span class="sensor-icon">🌊</span>
+              </div>
+              <div class="sensor-value">
+                <span id="turbidityValue">--</span>
+                <span class="sensor-unit">NTU</span>
+              </div>
+              <div class="sensor-state" id="turbidityState">รอข้อมูลเซนเซอร์</div>
+            </div>
+          </div>
 
-function addHistory() {
+          <div class="bottom-grid">
+            <div class="panel">
+              <h3 class="panel-title">Sensor Connection</h3>
+              <div style="display:flex;align-items:center;gap:10px">
+                <span class="sensor-dot offline" id="sensorDot"></span>
+                <strong id="sensorStatus">กำลังรอการเชื่อมต่อ</strong>
+              </div>
+              <p class="muted" style="font-size:12px;margin-top:12px">
+                ข้อมูลจะอัปเดตอัตโนมัติเมื่อ ESP32 ส่งข้อมูลเข้าสู่ Firebase
+              </p>
+            </div>
 
-  const key = JSON.stringify(values);
+            <div class="panel">
+              <h3 class="panel-title">System Information</h3>
+              <div class="analysis-grid">
+                <div class="analysis-item">
+                  <span>DEVICE</span>
+                  <strong id="deviceName">ESP32</strong>
+                </div>
+                <div class="analysis-item">
+                  <span>DATA SOURCE</span>
+                  <strong>Firebase</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
 
-  if (key === lastDataKey) return;
+        <!-- AI ANALYSIS -->
+        <section class="page" id="page-analysis">
+          <div class="section-heading">
+            <h1>AI Analysis</h1>
+            <p>การประเมินคุณภาพน้ำจากค่าที่ตรวจวัดได้</p>
+          </div>
 
-  if (!Object.values(values).some(v => v !== null))
-    return;
+          <div class="panel" style="margin-bottom:18px">
+            <h3 class="panel-title">Water Quality Analysis</h3>
+            <p id="analysisText" class="muted" style="line-height:1.9;font-size:13px">
+              ระบบกำลังรอข้อมูลจากเซนเซอร์
+            </p>
+          </div>
 
-  lastDataKey = key;
+          <div class="panel">
+            <h3 class="panel-title">Measured Values</h3>
+            <div class="analysis-grid" id="analysisValues">
+              <div class="analysis-item"><span>pH</span><strong>--</strong></div>
+              <div class="analysis-item"><span>TDS</span><strong>--</strong></div>
+              <div class="analysis-item"><span>Turbidity</span><strong>--</strong></div>
+              <div class="analysis-item"><span>Device</span><strong>ESP32</strong></div>
+            </div>
+          </div>
+        </section>
 
-  historyData.unshift({
-    time:new Date().toLocaleString("th-TH"),
-    ph:format(values.ph),
-    tds:format(values.tds, 0),
-    turbidity:format(values.turbidity)
-  });
+        <!-- RISK LEVEL -->
+        <section class="page" id="page-risk">
+          <div class="section-heading">
+            <h1>Risk Level</h1>
+            <p>ระดับความเสี่ยงจากค่าคุณภาพน้ำ</p>
+          </div>
 
-  historyData = historyData.slice(0, 100);
+          <div class="panel">
+            <h3 class="panel-title">Risk Assessment</h3>
+            <div class="risk-list" id="riskList">
+              <div class="empty-state">กำลังรอข้อมูลจากเซนเซอร์</div>
+            </div>
+          </div>
+        </section>
 
-  renderHistory();
-}
+        <!-- HISTORY -->
+        <section class="page" id="page-history">
+          <div class="page-header-row">
+            <div class="section-heading" style="margin:0">
+              <h1>History</h1>
+              <p>ประวัติการตรวจวัดคุณภาพน้ำ</p>
+            </div>
+            <button class="refresh-btn" id="refreshBtn">↻ Refresh</button>
+          </div>
 
-function renderHistory() {
+          <div class="panel">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>เวลา</th>
+                    <th>pH</th>
+                    <th>TDS (ppm)</th>
+                    <th>Turbidity (NTU)</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="historyBody">
+                  <tr><td colspan="5" class="empty-state">ยังไม่มีประวัติข้อมูล</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
 
-  const el = $("historyBody");
+        <!-- RECOMMENDATION -->
+        <section class="page" id="page-recommend">
+          <div class="section-heading">
+            <h1>AI Recommendation</h1>
+            <p>คำแนะนำเบื้องต้นตามผลการตรวจวัด</p>
+          </div>
 
-  if (!historyData.length) {
+          <div class="panel">
+            <h3 class="panel-title">Recommendations</h3>
+            <div class="recommendation-list" id="recommendations">
+              <div class="empty-state">ระบบจะแสดงคำแนะนำเมื่อได้รับข้อมูล</div>
+            </div>
+          </div>
+        </section>
 
-    el.innerHTML = `
-      <tr>
-        <td colspan="4" class="empty">
-          ยังไม่มีข้อมูล
-        </td>
-      </tr>
-    `;
+        <footer>
+          <span>AI WATER MONITOR · SMART WATER QUALITY SYSTEM</span>
+          <span id="footerStatus">Waiting for device data</span>
+        </footer>
+      </main>
+    </div>
+  </div>
 
-    return;
-  }
-
-  el.innerHTML = historyData.map(item => `
-    <tr>
-      <td>${item.time}</td>
-      <td>${item.ph}</td>
-      <td>${item.tds}</td>
-      <td>${item.turbidity}</td>
-    </tr>
-  `).join("");
-}
-
-// =====================================
-// FIREBASE REALTIME DATABASE
-// =====================================
-
-function startFirebase() {
-
-  setConnection("กำลังเข้าสู่ระบบ");
-
-  signInAnonymously(auth)
-
-    .then(() => {
-
-      setConnection("Firebase พร้อม รอข้อมูล ESP32");
-
-      onValue(
-        waterRef,
-
-        snapshot => {
-
-          const data = snapshot.val();
-
-          if (!data) {
-
-            values = {
-              ph:null,
-              tds:null,
-              turbidity:null
-            };
-
-            renderDashboard();
-
-            setConnection("รอข้อมูลจาก ESP32", true);
-
-            return;
-          }
-
-          const source = data.sensors || data;
-
-          values = {
-
-            ph:toNumber(
-              source.ph ??
-              source.pH ??
-              source.PH
-            ),
-
-            tds:toNumber(
-              source.tds ??
-              source.TDS
-            ),
-
-            turbidity:toNumber(
-              source.turbidity ??
-              source.turb ??
-              source.Turbidity
-            )
-          };
-
-          renderDashboard();
-          addHistory();
-
-          hasReceivedData = Object.values(values)
-            .some(v => v !== null);
-
-          setConnection(
-            hasReceivedData
-              ? "รับข้อมูล Firebase แบบเรียลไทม์"
-              : "Firebase พร้อม รอข้อมูล ESP32",
-            true
-          );
-
-        },
-
-        error => {
-
-          console.error("Database error:", error);
-
-          setConnection(
-            "อ่านฐานข้อมูลไม่ได้ ตรวจสอบ Rules"
-          );
-
-        }
-      );
-
-    })
-
-    .catch(error => {
-
-      console.error("Firebase Auth error:", error);
-
-      setConnection("เข้าสู่ระบบไม่สำเร็จ");
-
-    });
-}
-
-// =====================================
-// NAVIGATION
-// =====================================
-
-document.querySelectorAll(".nav").forEach(button => {
-
-  button.addEventListener("click", () => {
-
-    const page = button.dataset.page;
-
-    document.querySelectorAll(".nav").forEach(nav => {
-      nav.classList.toggle("active", nav === button);
+  <script>
+    // เปิดหน้า Dashboard
+    document.getElementById("startBtn").addEventListener("click", () => {
+      document.getElementById("intro").style.display = "none";
+      document.getElementById("app").classList.add("visible");
     });
 
-    document.querySelectorAll(".page").forEach(section => {
+    // เปลี่ยนหน้าเมนู
+    document.querySelectorAll(".nav").forEach(button => {
+      button.addEventListener("click", () => {
+        const target = button.dataset.page;
 
-      section.classList.toggle(
-        "active",
-        section.id === "page-" + page
-      );
+        document.querySelectorAll(".nav").forEach(nav => {
+          nav.classList.remove("active");
+        });
 
+        document.querySelectorAll(".page").forEach(page => {
+          page.classList.remove("active");
+        });
+
+        button.classList.add("active");
+
+        const targetPage = document.getElementById("page-" + target);
+        if (targetPage) targetPage.classList.add("active");
+      });
     });
+  </script>
 
-  });
-
-});
-
-// =====================================
-// INTRO
-// =====================================
-
-$("startBtn").addEventListener("click", () => {
-
-  $("intro").classList.add("leaving");
-
-  $("appShell").classList.add("ready");
-
-  setTimeout(() => {
-    $("intro").remove();
-  }, 750);
-
-});
-
-// =====================================
-// REFRESH
-// =====================================
-
-$("refreshBtn").addEventListener("click", () => {
-
-  renderHistory();
-  renderDashboard();
-
-});
-
-// =====================================
-// START APPLICATION
-// =====================================
-
-renderDashboard();
-renderHistory();
-startFirebase();
-
-</script>
-
+  <!-- ต้องใช้ type="module" เพื่อให้ app.js import Firebase ได้ -->
+  <script type="module" src="app.js"></script>
 </body>
 </html>
