@@ -1,20 +1,6 @@
-
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-
-import {
-  getDatabase,
-  ref,
-  onValue
-} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
-
-import {
-  getAuth,
-  signInAnonymously
-} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-
-// ========================================
-// FIREBASE CONFIG (PROJECT เดิมของคุณ)
-// ========================================
+import { getDatabase, ref, onValue, get, query, limitToLast } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDzggmXC5nZJP53s10xJRApKWEMX4QnMm4",
@@ -27,491 +13,232 @@ const firebaseConfig = {
   measurementId: "G-7ZBKJV2KXL"
 };
 
-// ========================================
-// INITIALIZE
-// ========================================
+const $ = (id) => document.getElementById(id);
 
 const app = initializeApp(firebaseConfig);
 const db = getDatabase(app);
 const auth = getAuth(app);
-
 const waterRef = ref(db, "water-monitor");
 
-const $ = id => document.getElementById(id);
+let vals = { ph: null, tds: null, turb: null, ts: null };
+let historyItems = [];
 
-let values = {
-  ph: null,
-  tds: null,
-  turbidity: null
-};
-
-let historyData = [];
-let lastDataKey = "";
-
-// ========================================
-// HELPER
-// ========================================
-
-function toNumber(value) {
-  if (value === null || value === undefined ||
-      value === "" || value === "--") return null;
-
+function numberOrNull(value) {
+  if (value === null || value === undefined || value === "" || value === "--" || value === "—") return null;
   const n = Number(value);
   return Number.isFinite(n) ? n : null;
 }
 
-function format(value, digits = 1) {
-  return value === null ? "--" : value.toFixed(digits);
+function formatTime(ts) {
+  if (!ts) return new Date().toLocaleString("th-TH");
+  const d = typeof ts === "number" ? new Date(ts < 1e12 ? ts * 1000 : ts) : new Date(ts);
+  return Number.isNaN(d.getTime()) ? String(ts) : d.toLocaleString("th-TH");
 }
 
-function setText(id, value) {
-  const el = $(id);
-  if (el) el.textContent = value;
+function statePh(v) {
+  if (v === null) return { label: "ยังไม่มีข้อมูล", level: "none" };
+  if (v < 6.5 || v > 8.5) return { label: "แจ้งเตือน", level: "danger" };
+  return { label: "ปกติ", level: "ok" };
 }
 
-function setConnection(status, online = false) {
-  const el = $("connection");
+function stateTds(v) {
+  if (v === null) return { label: "ยังไม่มีข้อมูล", level: "none" };
+  if (v >= 1000) return { label: "อันตราย", level: "danger" };
+  if (v >= 500) return { label: "เฝ้าระวัง", level: "warn" };
+  return { label: "ปกติ", level: "ok" };
+}
 
-  if (el) {
-    el.textContent = online
-      ? "● เชื่อมต่อ Firebase แล้ว"
-      : "● " + status;
+function stateTurb(v) {
+  if (v === null) return { label: "ยังไม่มีข้อมูล", level: "none" };
+  if (v >= 10) return { label: "อันตราย", level: "danger" };
+  if (v >= 5) return { label: "เฝ้าระวัง", level: "warn" };
+  return { label: "ปกติ", level: "ok" };
+}
 
-    el.className = online
-      ? "status online"
-      : "status offline";
+function assessOverall() {
+  const p = statePh(vals.ph);
+  const t = stateTds(vals.tds);
+  const u = stateTurb(vals.turb);
+  const states = [p, t, u];
+  const hasAny = states.some((s) => s.level !== "none");
+  if (!hasAny) {
+    return { level: "none", title: "รอรับข้อมูลจากเซนเซอร์", sub: "เชื่อมต่อ ESP32 เพื่อเริ่มติดตามคุณภาพน้ำ", p, t, u };
   }
+  if (states.some((s) => s.level === "danger")) {
+    return { level: "danger", title: "พบค่าเกินเกณฑ์อันตราย", sub: "ควรตรวจสอบเซนเซอร์และเก็บตัวอย่างยืนยันเพิ่มเติม", p, t, u };
+  }
+  if (states.some((s) => s.level === "warn")) {
+    return { level: "warn", title: "ควรเฝ้าระวังคุณภาพน้ำ", sub: "มีบางพารามิเตอร์เข้าใกล้หรือเกินเกณฑ์เฝ้าระวัง", p, t, u };
+  }
+  return { level: "ok", title: "อยู่ในเกณฑ์คัดกรองเบื้องต้น", sub: "ค่าที่ได้รับยังไม่เกินเกณฑ์เตือนของระบบ", p, t, u };
+}
 
-  setText("footerStatus", online
-    ? "Firebase Connected"
-    : status
-  );
+function render() {
+  const overall = assessOverall();
+  const timeStr = vals.ts ? formatTime(vals.ts) : "—";
 
-  setText("sensorStatus", online
-    ? "กำลังรับข้อมูลจาก Firebase"
-    : status
-  );
+  $("updatedText").textContent = timeStr;
+  if (vals.ts) $("lastUpdated").textContent = `อัปเดต ${timeStr}`;
+
+  $("overallText").textContent = overall.title;
+  $("overallSub").textContent = overall.sub;
+
+  $("phValue").textContent = vals.ph === null ? "--" : vals.ph.toFixed(1);
+  $("tdsValue").textContent = vals.tds === null ? "--" : String(Math.round(vals.tds));
+  $("turbidityValue").textContent = vals.turb === null ? "--" : vals.turb.toFixed(1);
+
+  $("phState").textContent = overall.p.label;
+  $("tdsState").textContent = overall.t.label;
+  $("turbidityState").textContent = overall.u.label;
 
   const dot = $("sensorDot");
+  if (dot) dot.className = "dot " + (overall.level === "none" ? "" : overall.level);
+  $("sensorStatus").textContent = overall.level === "none" ? "รอข้อมูลจาก ESP32" : "กำลังส่งข้อมูล";
 
-  if (dot) {
-    dot.classList.toggle("online", online);
-  }
-}
+  // AI Analysis
+  $("analysisText").textContent =
+    overall.level === "none"
+      ? "ยังไม่มีข้อมูลเพียงพอสำหรับการวิเคราะห์ กรุณาเชื่อมต่อ ESP32"
+      : `${overall.title} — ${overall.sub}`;
 
-// ========================================
-// ASSESSMENT
-// ========================================
+  $("analysisValues").innerHTML = [
+    ["pH", vals.ph === null ? "--" : vals.ph.toFixed(1), overall.p.label],
+    ["TDS", vals.tds === null ? "--" : `${Math.round(vals.tds)} mg/L`, overall.t.label],
+    ["ความขุ่น", vals.turb === null ? "--" : `${vals.turb.toFixed(1)} NTU`, overall.u.label]
+  ]
+    .map(([k, v, st]) => `<div class="panel"><b>${k}</b><div>${v}</div><small>${st}</small></div>`)
+    .join("");
 
-function assess(value, type) {
-  if (value === null) {
-    return {
-      level: "ไม่มีข้อมูล",
-      risk: 0
-    };
-  }
+  // Risk Level
+  $("riskList").innerHTML = [
+    ["pH", overall.p],
+    ["TDS", overall.t],
+    ["ความขุ่น", overall.u]
+  ]
+    .map(([name, st]) => `<div class="panel"><b>${name}</b><span>${st.label}</span></div>`)
+    .join("");
 
-  if (type === "ph") {
-    if (value < 6.5 || value > 8.5)
-      return { level: "ผิดปกติ", risk: 2 };
+  // Recommendations
+  const recs = [];
+  if (vals.ph === null) recs.push("รอข้อมูล pH จากเซนเซอร์");
+  else if (overall.p.level === "danger") recs.push("ค่า pH อยู่นอกช่วง 6.5–8.5 ควรตรวจสอบเทียบหัววัดและวัดซ้ำ");
+  else recs.push("ค่า pH อยู่ในช่วงคัดกรองเบื้องต้น");
 
-    return { level: "ปกติ", risk: 0 };
-  }
+  if (vals.tds === null) recs.push("รอข้อมูล TDS จากเซนเซอร์");
+  else if (overall.t.level === "danger") recs.push("TDS ถึงหรือเกิน 1,000 mg/L ควรจำกัดการใช้น้ำและตรวจหาแหล่งปนเปื้อน");
+  else if (overall.t.level === "warn") recs.push("TDS ตั้งแต่ 500 mg/L ควรติดตามแนวโน้มต่อเนื่อง");
+  else recs.push("TDS ไม่เกินเกณฑ์เฝ้าระวังเบื้องต้น");
 
-  if (type === "tds") {
-    if (value >= 1000)
-      return { level: "อันตราย", risk: 2 };
+  if (vals.turb === null) recs.push("รอข้อมูลความขุ่นจากเซนเซอร์");
+  else if (overall.u.level === "danger") recs.push("ความขุ่นตั้งแต่ 10 NTU ควรตรวจสอบตะกอนและส่งตัวอย่างตรวจยืนยัน");
+  else if (overall.u.level === "warn") recs.push("ความขุ่นตั้งแต่ 5 NTU ควรเฝ้าระวังและตรวจซ้ำ");
+  else recs.push("ความขุ่นอยู่ในเกณฑ์เริ่มต้น");
 
-    if (value >= 500)
-      return { level: "เฝ้าระวัง", risk: 1 };
-
-    return { level: "ปกติ", risk: 0 };
-  }
-
-  if (type === "turbidity") {
-    if (value >= 10)
-      return { level: "อันตราย", risk: 2 };
-
-    if (value >= 5)
-      return { level: "เฝ้าระวัง", risk: 1 };
-
-    return { level: "ปกติ", risk: 0 };
-  }
-}
-
-function getOverall() {
-  const checks = [
-    assess(values.ph, "ph"),
-    assess(values.tds, "tds"),
-    assess(values.turbidity, "turbidity")
-  ];
-
-  const available = checks.filter(
-    x => x.level !== "ไม่มีข้อมูล"
-  );
-
-  if (!available.length) {
-    return {
-      level: "รอรับข้อมูลจากเซนเซอร์",
-      risk: 0,
-      count: 0
-    };
-  }
-
-  const risk = Math.max(...available.map(x => x.risk));
-
-  return {
-    level: risk === 2
-      ? "พบความผิดปกติ"
-      : risk === 1
-        ? "เฝ้าระวังคุณภาพน้ำ"
-        : "อยู่ในช่วงปกติ",
-
-    risk,
-    count: available.length
-  };
-}
-
-// ========================================
-// UPDATE DASHBOARD
-// ========================================
-
-function renderDashboard() {
-  const overall = getOverall();
-
-  setText("phValue", format(values.ph));
-  setText("tdsValue", format(values.tds, 0));
-  setText("turbidityValue", format(values.turbidity));
-
-  const ph = assess(values.ph, "ph");
-  const tds = assess(values.tds, "tds");
-  const turb = assess(values.turbidity, "turbidity");
-
-  setText("phState", ph.level);
-  setText("tdsState", tds.level);
-  setText("turbidityState", turb.level);
-
-  setText("overallText", overall.level);
-
-  setText(
-    "overallSub",
-    overall.count
-      ? `ได้รับข้อมูลจากเซนเซอร์ ${overall.count}/3 รายการ`
-      : "กำลังรอข้อมูลจาก ESP32"
-  );
-
-  const now = new Date().toLocaleString("th-TH");
-
-  setText("updatedText", now);
-  setText("lastUpdated", "อัปเดตล่าสุด " + now);
-
-  renderAnalysis();
-  renderRisk();
-  renderRecommendations();
-}
-
-// ========================================
-// AI ANALYSIS
-// ========================================
-
-function renderAnalysis() {
-  const overall = getOverall();
-
-  let message = "ยังไม่มีข้อมูลเพียงพอสำหรับการวิเคราะห์";
-
-  if (overall.count) {
-    if (overall.risk === 2) {
-      message =
-        "ตรวจพบค่าที่ผิดปกติตามเกณฑ์ต้นแบบ ควรตรวจสอบเซนเซอร์และเก็บตัวอย่างน้ำเพื่อตรวจยืนยัน";
-    } else if (overall.risk === 1) {
-      message =
-        "ตรวจพบค่าที่อยู่ในระดับเฝ้าระวัง ควรติดตามข้อมูลอย่างต่อเนื่องและตรวจวัดซ้ำ";
-    } else {
-      message =
-        "ค่าที่ได้รับยังอยู่ในช่วงเกณฑ์สาธิต ไม่พบค่าที่เกินเกณฑ์คัดกรองเบื้องต้น ทั้งนี้ไม่ได้ยืนยันว่าน้ำปลอดภัย";
-    }
-  }
-
-  setText("analysisText", message);
-
-  const items = [
-    ["pH", values.ph, "ph"],
-    ["TDS", values.tds, "tds"],
-    ["ความขุ่น", values.turbidity, "turbidity"]
-  ];
-
-  const el = $("analysisValues");
-
-  if (el) {
-    el.innerHTML = items.map(([name, value, type]) => {
-      const result = assess(value, type);
-
-      return `
-        <div class="analysis-item">
-          <span>${name}</span>
-          <b>${value === null ? "--" : value}</b>
-          <small>${result.level}</small>
-        </div>
-      `;
-    }).join("");
-  }
-}
-
-// ========================================
-// RISK LEVEL
-// ========================================
-
-function renderRisk() {
-  const items = [
-    {
-      name: "pH",
-      value: values.ph,
-      unit: "",
-      type: "ph",
-      normal: "6.5–8.5"
-    },
-    {
-      name: "TDS",
-      value: values.tds,
-      unit: "mg/L",
-      type: "tds",
-      normal: "ต่ำกว่า 500"
-    },
-    {
-      name: "ความขุ่น",
-      value: values.turbidity,
-      unit: "NTU",
-      type: "turbidity",
-      normal: "ต่ำกว่า 5"
-    }
-  ];
-
-  const el = $("riskList");
-  if (!el) return;
-
-  el.innerHTML = items.map(item => {
-    const result = assess(item.value, item.type);
-
-    const color = result.risk === 2
-      ? "danger"
-      : result.risk === 1
-        ? "warning"
-        : "normal";
-
-    return `
-      <div class="risk-item ${color}">
-        <div>
-          <b>${item.name}</b>
-          <p>${item.value === null
-            ? "ยังไม่มีข้อมูล"
-            : `${item.value} ${item.unit}`
-          }</p>
-        </div>
-        <strong>${result.level}</strong>
-      </div>
-    `;
-  }).join("");
-}
-
-// ========================================
-// RECOMMENDATIONS
-// ========================================
-
-function renderRecommendations() {
-  const tips = [];
-
-  const ph = assess(values.ph, "ph");
-  const tds = assess(values.tds, "tds");
-  const turb = assess(values.turbidity, "turbidity");
-
-  if (values.ph === null) {
-    tips.push("รอข้อมูล pH จากเซนเซอร์");
-  } else if (ph.risk) {
-    tips.push("ตรวจสอบหัววัด pH และสอบเทียบก่อนวัดซ้ำ");
-  } else {
-    tips.push("ติดตามค่า pH อย่างต่อเนื่อง");
-  }
-
-  if (values.tds === null) {
-    tips.push("รอข้อมูล TDS จากเซนเซอร์");
-  } else if (tds.risk === 2) {
-    tips.push("ค่า TDS สูง ควรตรวจสอบแหล่งสารละลายในน้ำ");
-  } else if (tds.risk === 1) {
-    tips.push("ค่า TDS เริ่มสูง ควรเก็บข้อมูลเพิ่มเติม");
-  } else {
-    tips.push("ติดตามค่า TDS อย่างต่อเนื่อง");
-  }
-
-  if (values.turbidity === null) {
-    tips.push("รอข้อมูลความขุ่นจากเซนเซอร์");
-  } else if (turb.risk === 2) {
-    tips.push("ความขุ่นสูง ควรตรวจสอบและเก็บตัวอย่างน้ำ");
-  } else if (turb.risk === 1) {
-    tips.push("ควรติดตามการเปลี่ยนแปลงของความขุ่น");
-  } else {
-    tips.push("ติดตามค่าความขุ่นอย่างต่อเนื่อง");
-  }
-
-  tips.push("ควรตรวจยืนยันผลด้วยเครื่องมือมาตรฐานในห้องปฏิบัติการ");
-
-  const el = $("recommendations");
-
-  if (el) {
-    el.innerHTML = tips.map((tip, index) => `
-      <div class="panel recommendation-item">
-        <span class="recommend-number">0${index + 1}</span>
-        <p>${tip}</p>
-      </div>
-    `).join("");
-  }
-}
-
-// ========================================
-// HISTORY
-// ========================================
-
-function addHistory() {
-  const key = JSON.stringify(values);
-
-  if (key === lastDataKey) return;
-  if (!Object.values(values).some(v => v !== null)) return;
-
-  lastDataKey = key;
-
-  historyData.unshift({
-    time: new Date().toLocaleString("th-TH"),
-    ph: format(values.ph),
-    tds: format(values.tds, 0),
-    turbidity: format(values.turbidity)
-  });
-
-  historyData = historyData.slice(0, 100);
-
-  renderHistory();
+  recs.push("หลีกเลี่ยงการสัมผัสหรือบริโภคน้ำจากผลของเครื่องต้นแบบเพียงอย่างเดียว");
+  $("recommendations").innerHTML = recs.map((r) => `<div class="panel">${r}</div>`).join("");
 }
 
 function renderHistory() {
-  const el = $("historyBody");
-  if (!el) return;
-
-  if (!historyData.length) {
-    el.innerHTML = `
-      <tr>
-        <td colspan="4" class="empty">ยังไม่มีข้อมูล</td>
-      </tr>
-    `;
+  const body = $("historyBody");
+  if (!historyItems.length) {
+    body.innerHTML = `<tr><td colspan="4" class="empty">ยังไม่มีข้อมูล</td></tr>`;
     return;
   }
-
-  el.innerHTML = historyData.map(item => `
-    <tr>
-      <td>${item.time}</td>
-      <td>${item.ph}</td>
-      <td>${item.tds}</td>
-      <td>${item.turbidity}</td>
-    </tr>
-  `).join("");
+  body.innerHTML = historyItems
+    .map(
+      (row) =>
+        `<tr><td>${row.time}</td><td>${row.ph ?? "--"}</td><td>${row.tds ?? "--"}</td><td>${row.turb ?? "--"}</td></tr>`
+    )
+    .join("");
 }
 
-// ========================================
-// FIREBASE REALTIME DATABASE
-// ========================================
-
-function startFirebase() {
-  setConnection("กำลังเข้าสู่ระบบ");
-
-  signInAnonymously(auth)
-    .then(() => {
-      setConnection("Firebase พร้อม รอข้อมูล ESP32");
-
-      onValue(waterRef, snapshot => {
-        const data = snapshot.val();
-
-        if (!data) {
-          values = {
-            ph: null,
-            tds: null,
-            turbidity: null
-          };
-
-          renderDashboard();
-
-          setConnection("รอข้อมูลจาก ESP32", true);
-          return;
-        }
-
-        // รองรับทั้งข้อมูลแบบ sensors และข้อมูลแบบปกติ
-        const source = data.sensors || data;
-
-        values = {
-          ph: toNumber(
-            source.ph ?? source.pH ?? source.PH
-          ),
-
-          tds: toNumber(
-            source.tds ?? source.TDS
-          ),
-
-          turbidity: toNumber(
-            source.turbidity ??
-            source.turb ??
-            source.Turbidity
-          )
-        };
-
-        renderDashboard();
-        addHistory();
-
-        setConnection(
-          "รับข้อมูล Firebase แบบเรียลไทม์",
-          true
-        );
-
-      }, error => {
-        console.error("Database error:", error);
-        setConnection("อ่านฐานข้อมูลไม่ได้ ตรวจสอบ Rules");
-      });
-    })
-    .catch(error => {
-      console.error("Firebase Auth error:", error);
-      setConnection("เข้าสู่ระบบไม่สำเร็จ");
-    });
+async function loadHistorySnapshot() {
+  try {
+    const histRef = query(ref(db, "water-monitor/history"), limitToLast(30));
+    const snap = await get(histRef);
+    if (!snap.exists()) return;
+    const raw = snap.val();
+    const list = Object.values(raw)
+      .map((item) => ({
+        ts: item.timestamp ?? item.ts ?? 0,
+        time: formatTime(item.timestamp ?? item.ts),
+        ph: numberOrNull(item.ph ?? item.pH),
+        tds: numberOrNull(item.tds ?? item.TDS),
+        turb: numberOrNull(item.turbidity ?? item.turb)
+      }))
+      .sort((a, b) => Number(b.ts) - Number(a.ts));
+    historyItems = list;
+    renderHistory();
+  } catch (err) {
+    console.warn("History read skipped:", err);
+  }
 }
 
-// ========================================
-// NAVIGATION
-// ========================================
-
-document.querySelectorAll(".nav").forEach(button => {
-  button.addEventListener("click", () => {
-    const page = button.dataset.page;
-
-    document.querySelectorAll(".nav").forEach(nav => {
-      nav.classList.toggle("active", nav === button);
-    });
-
-    document.querySelectorAll(".page").forEach(section => {
-      section.classList.toggle(
-        "active",
-        section.id === "page-" + page
-      );
-    });
+// Navigation
+document.querySelectorAll(".nav").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".nav").forEach((b) => b.classList.toggle("active", b === btn));
+    document.querySelectorAll(".page").forEach((p) => p.classList.toggle("active", p.id === `page-${btn.dataset.page}`));
   });
 });
 
-// ========================================
-// REFRESH HISTORY
-// ========================================
+$("refreshBtn")?.addEventListener("click", loadHistorySnapshot);
 
-$("refreshBtn")?.addEventListener("click", () => {
-  renderHistory();
-  renderDashboard();
-});
-
-// ========================================
-// START
-// ========================================
-
-renderDashboard();
+render();
 renderHistory();
-startFirebase();
+
+function setConn(text, cls) {
+  const el = $("connection");
+  el.textContent = text;
+  el.className = `status ${cls}`;
+  $("footerStatus").textContent = text;
+}
+
+signInAnonymously(auth)
+  .then(() => {
+    setConn("● เชื่อมต่อ Firebase แล้ว", "online");
+    loadHistorySnapshot();
+
+    onValue(
+      waterRef,
+      (snapshot) => {
+        const data = snapshot.val();
+        if (!data) {
+          vals = { ph: null, tds: null, turb: null, ts: null };
+          setConn("● รอข้อมูล ESP32", "online");
+          render();
+          return;
+        }
+        const src = data.sensors || data;
+        vals = {
+          ph: numberOrNull(src.ph ?? src.pH ?? src.PH),
+          tds: numberOrNull(src.tds ?? src.TDS),
+          turb: numberOrNull(src.turbidity ?? src.turb ?? src.Turbidity),
+          ts: data.timestamp ?? src.timestamp ?? data.ts ?? Date.now()
+        };
+
+        const hasLive = [vals.ph, vals.tds, vals.turb].some((v) => v !== null);
+        setConn(hasLive ? "● ออนไลน์ (เรียลไทม์)" : "● รอข้อมูล ESP32", "online");
+
+        if (hasLive) {
+          historyItems.unshift({
+            time: formatTime(vals.ts),
+            ph: vals.ph === null ? "--" : vals.ph.toFixed(1),
+            tds: vals.tds === null ? "--" : String(Math.round(vals.tds)),
+            turb: vals.turb === null ? "--" : vals.turb.toFixed(1)
+          });
+          historyItems = historyItems.slice(0, 30);
+          renderHistory();
+        }
+        render();
+      },
+      (error) => {
+        console.error(error);
+        setConn("● อ่านฐานข้อมูลไม่ได้ (ตรวจ Rules)", "offline");
+      }
+    );
+  })
+  .catch((error) => {
+    console.error(error);
+    setConn("● เข้าสู่ระบบ Firebase ไม่สำเร็จ", "offline");
+  });
