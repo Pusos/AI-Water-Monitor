@@ -1,62 +1,5 @@
-<!doctype html>
-<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI Water Monitor</title>
-<style>
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap');
-:root{--blue:#1677ff;--blue2:#48b6ff;--ink:#14243b;--muted:#718096;--line:#e7edf5;--bg:#f3f7fc;--green:#12a879;--yellow:#e6a23c;--red:#e05260;--shadow:0 12px 32px rgba(24,55,94,.07)}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 10% 0%,#e6f3ff 0,transparent 34%),var(--bg);color:var(--ink);font-family:Inter,'IBM Plex Sans Thai',system-ui,sans-serif;min-height:100vh}
-.wrap{max-width:1180px;margin:auto;padding:30px 24px 36px}.head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:24px;padding:20px 24px;background:linear-gradient(115deg,#102e59,#155b9d 62%,#188bc7);border-radius:22px;color:#fff;box-shadow:0 16px 36px rgba(21,91,157,.2);position:relative;overflow:hidden}.head:after{content:"";position:absolute;width:260px;height:260px;border:1px solid #ffffff24;border-radius:50%;right:12%;top:-170px;box-shadow:0 0 0 30px #ffffff0c,0 0 0 60px #ffffff08}.brand{display:flex;align-items:center;gap:14px;position:relative;z-index:1}.brand b{font-size:17px;letter-spacing:.08em}.brand .muted{color:#c9e4ff;margin-top:4px}.logo{width:48px;height:48px;display:grid;place-items:center;background:#ffffff20;border:1px solid #ffffff35;color:#fff;border-radius:15px;font-size:27px}.pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:999px;padding:8px 13px;background:#fff;color:var(--muted);font-size:12px;font-weight:600;white-space:nowrap}.head .pill{background:#ffffff18;color:#e8f5ff;border-color:#ffffff30;position:relative;z-index:1}
-nav{display:flex;gap:8px;overflow-x:auto;padding:7px;margin:0 0 28px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 5px 18px #18375e08;scrollbar-width:thin}.nav{flex:0 0 auto;border:0;border-radius:11px;padding:11px 17px;background:transparent;font:600 13px inherit;cursor:pointer;color:var(--muted);transition:.2s}.nav:hover{background:#f0f6ff;color:var(--blue)}.nav.active,.btn{background:linear-gradient(135deg,var(--blue),#369af5);color:#fff;border-color:transparent;box-shadow:0 6px 14px #1677ff26}
-.view{display:none;animation:fade .25s ease}.view.active{display:block}@keyframes fade{from{opacity:.45;transform:translateY(5px)}to{opacity:1;transform:none}}h2{font-size:23px;letter-spacing:-.03em;margin:0 0 6px}h3{font-size:16px;margin:0 0 12px}.muted,.label{color:var(--muted);font-size:13px;line-height:1.65}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:4px 0 18px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.card{background:#fff;border:1px solid var(--line);border-radius:19px;padding:21px;margin:14px 0;box-shadow:var(--shadow);transition:transform .2s,box-shadow .2s}.grid .card{margin:0;min-height:164px;position:relative;overflow:hidden}.grid .card:after{content:"";position:absolute;width:92px;height:92px;border-radius:50%;right:-34px;top:-38px;background:#edf6ff}.grid .card:nth-child(2):after{background:#e8fbf5}.grid .card:nth-child(3):after{background:#fff5e8}.label{font-weight:600;letter-spacing:.01em}.value{font-size:36px;font-weight:800;letter-spacing:-.05em;margin:13px 0 7px;color:var(--ink);font-variant-numeric:tabular-nums}.value small{font-size:14px;letter-spacing:0;color:var(--muted);font-weight:600}.track{height:8px;background:#edf2f8;border-radius:99px;margin-top:13px;overflow:hidden}.fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--blue2));border-radius:99px;transition:width .35s}.grid .card:nth-child(2) .fill{background:linear-gradient(90deg,#10a77b,#55d6ad)}.grid .card:nth-child(3) .fill{background:linear-gradient(90deg,#e49a36,#ffd078)}
-.status{display:flex;align-items:center;justify-content:space-between;gap:20px;background:linear-gradient(115deg,#fff,#f6faff);border-left:4px solid var(--blue)}.status .value{font-size:27px}.green{color:var(--green)}.yellow{color:var(--yellow)}.red{color:var(--red)}.btn{border:1px solid var(--line);border-radius:11px;padding:11px 16px;cursor:pointer;font:600 13px inherit;transition:.2s}.btn:hover{transform:translateY(-1px);filter:brightness(1.03)}.btn.alt{background:#fff;color:var(--ink);border-color:var(--line);box-shadow:none}.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:18px 0}.controls label{font-size:13px;display:block}.controls input{width:100%;accent-color:var(--blue);margin-top:12px}.row{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding:14px 2px;font-size:13px}.row:last-child{border-bottom:0}table{border-collapse:collapse;width:100%;font-size:13px}td,th{text-align:left;padding:13px 10px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--muted);font-weight:600;background:#f8fafd}tr:last-child td{border-bottom:0}.notice{font-size:12px;line-height:1.8;color:var(--muted)}footer{text-align:center;color:#8b98aa;font-size:12px;margin-top:34px;padding-top:20px;border-top:1px solid var(--line)}
-#analysisTitle{margin-top:14px}#details .row b{font-size:12px}#advice .row{justify-content:flex-start}#risk .grid .card{min-height:110px}#risk .grid .card:after{display:none}
-@media(max-width:760px){.wrap{padding:16px 13px 26px}.head{padding:18px;border-radius:18px}.brand b{font-size:14px}.grid,.controls{grid-template-columns:1fr}.grid .card{min-height:145px}.value{font-size:32px}h2{font-size:20px}.card{padding:17px;border-radius:16px}nav{margin-bottom:22px}.nav{padding:10px 13px}.status{align-items:flex-start}.head .pill{font-size:11px}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
-
-/* Immersive water-themed intro + smooth page transitions */
-body{background:radial-gradient(ellipse at 12% 8%,rgba(42,169,220,.16),transparent 32%),radial-gradient(ellipse at 88% 82%,rgba(19,111,180,.12),transparent 35%),linear-gradient(145deg,#eef8fc 0%,#f4f8fc 48%,#eaf5fa 100%);background-attachment:fixed}
-body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.55;background:radial-gradient(circle at 20% 25%,#bce9f6 0 1px,transparent 2px),radial-gradient(circle at 78% 62%,#a8d9ed 0 1px,transparent 2px);background-size:48px 48px,67px 67px}
-#appShell{opacity:0;transform:translateY(12px);transition:opacity .65s ease,transform .65s cubic-bezier(.2,.7,.2,1)}
-#appShell.ready{opacity:1;transform:none}
-#intro{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;overflow:hidden;padding:24px;background:radial-gradient(ellipse at 50% 110%,#087fae 0%,transparent 50%),linear-gradient(145deg,#061d38 0%,#07385b 52%,#087ba0 100%);color:white;transition:opacity .65s ease,visibility .65s ease}
-#intro.leaving{opacity:0;visibility:hidden;pointer-events:none}
-.intro-glow{position:absolute;width:min(78vw,760px);aspect-ratio:1;border-radius:50%;border:1px solid #b8edff26;box-shadow:0 0 0 34px #b8edff0b,0 0 0 72px #b8edff08,0 0 100px #42c8e744;animation:glowPulse 7s ease-in-out infinite;pointer-events:none}
-.intro-orb{position:absolute;border-radius:50%;background:linear-gradient(145deg,#b9f3ff55,#38b9df08);border:1px solid #d7f8ff36;filter:blur(.2px);animation:floatOrb 9s ease-in-out infinite}
-.intro-orb.one{width:180px;height:180px;left:8%;top:16%}.intro-orb.two{width:92px;height:92px;right:12%;bottom:18%;animation-delay:-3s}.intro-orb.three{width:44px;height:44px;right:23%;top:19%;animation-delay:-5s}
-.intro-content{position:relative;z-index:2;text-align:center;max-width:720px;animation:introRise .9s cubic-bezier(.2,.75,.25,1) both}
-.intro-mark{width:86px;height:86px;margin:0 auto 25px;border-radius:28px;display:grid;place-items:center;font-size:43px;color:#dffaff;background:linear-gradient(145deg,#ffffff2a,#ffffff0b);border:1px solid #ffffff45;box-shadow:0 18px 55px #00182d55, inset 0 1px #ffffff55;backdrop-filter:blur(12px)}
-.intro-kicker{font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:#8de4f5;font-weight:700;margin-bottom:15px}
-.intro-content h1{font-size:clamp(34px,6vw,62px);line-height:1.08;letter-spacing:-.055em;margin:0;font-weight:800}.intro-content h1 span{background:linear-gradient(90deg,#fff,#91eaff);-webkit-background-clip:text;background-clip:text;color:transparent}
-.intro-content p{color:#c1e7f2;font-size:clamp(14px,2vw,17px);line-height:1.85;margin:20px auto 30px;max-width:550px}
-.start-btn{border:1px solid #c8f6ff66;border-radius:999px;padding:15px 31px;min-width:190px;color:#06314c;background:linear-gradient(110deg,#d8fbff,#75d9f1);font:800 13px Inter,'IBM Plex Sans Thai',sans-serif;letter-spacing:.12em;cursor:pointer;box-shadow:0 12px 35px #001b2e55,0 0 0 7px #b9f4ff12;transition:transform .25s ease,box-shadow .25s ease,filter .25s ease}
-.start-btn:hover{transform:translateY(-3px);box-shadow:0 18px 42px #001b2e70,0 0 0 10px #b9f4ff18;filter:brightness(1.04)}.start-btn:active{transform:translateY(0) scale(.98)}
-.intro-foot{margin-top:30px;color:#8cc8d9;font-size:11px;letter-spacing:.08em}
-.view{display:none;opacity:0;transform:translateY(10px)}.view.active{display:block;animation:pageEnter .42s cubic-bezier(.2,.7,.2,1) both}
-.card{transition:transform .28s cubic-bezier(.2,.7,.2,1),box-shadow .28s ease,border-color .28s ease}.grid .card:hover{transform:translateY(-3px);box-shadow:0 18px 38px rgba(24,55,94,.11);border-color:#d6e8f5}
-.nav{transition:color .22s ease,background .22s ease,box-shadow .22s ease,transform .22s ease}.nav:active{transform:scale(.97)}
-@keyframes pageEnter{from{opacity:0;transform:translate3d(0,12px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
-@keyframes introRise{from{opacity:0;transform:translate3d(0,24px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
-@keyframes floatOrb{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,-22px,0)}}
-@keyframes glowPulse{0%,100%{transform:scale(.96);opacity:.65}50%{transform:scale(1.04);opacity:1}}
-@media(max-width:600px){.intro-orb.one{width:110px;height:110px;left:-25px}.intro-orb.two{width:70px;height:70px;right:-10px}.intro-mark{width:72px;height:72px;border-radius:23px;font-size:36px}}
-@media(prefers-reduced-motion:reduce){#intro,#appShell,.intro-content,.intro-glow,.intro-orb,.view,.card,.nav{animation:none!important;transition:none!important}}
-</style></head><body>
-<section id="intro" aria-label="Welcome screen"><div class="intro-glow"></div><div class="intro-orb one"></div><div class="intro-orb two"></div><div class="intro-orb three"></div><div class="intro-content"><div class="intro-mark">◉</div><div class="intro-kicker">SMART ENVIRONMENT · IOT SYSTEM</div><h1>AI WATER<br><span>MONITOR</span></h1><p>ระบบเฝ้าระวังคุณภาพน้ำเสียชุมชน<br>ติดตาม วิเคราะห์ และแสดงผลข้อมูลจากเซนเซอร์แบบเรียลไทม์</p><button class="start-btn" id="startBtn">LET'S START&nbsp; →</button><div class="intro-foot">REAL-TIME WATER QUALITY MONITORING</div></div></section>
-<div class="wrap" id="appShell">
-<header class="head"><div class="brand"><div class="logo">◉</div><div><b>AI WATER MONITOR</b><div class="muted">ระบบเฝ้าระวังคุณภาพน้ำเสียชุมชน</div></div></div><span class="pill" id="connection">● กำลังเชื่อมต่อ Firebase…</span></header>
-<nav><button class="nav active" data-page="dashboard">▦ ภาพรวม</button><button class="nav" data-page="analysis">✧ AI Analysis</button><button class="nav" data-page="risk">◉ ระดับความเสี่ยง</button><button class="nav" data-page="history">▤ ประวัติ</button><button class="nav" data-page="recommend">✦ คำแนะนำ</button></nav>
-<section class="view active" id="dashboard"><div class="top"><div><h2>ภาพรวมคุณภาพน้ำ</h2><p class="muted">จุดตรวจตัวอย่าง: คลองชุมชน A</p></div><span class="pill" id="dataState">รอข้อมูลจากเซนเซอร์</span></div>
-<div class="grid"><div class="card"><div class="label">ค่าความเป็นกรด-ด่าง · pH</div><div class="value" id="phv">--</div><div class="label">ช่วงสเกล 0–14</div><div class="track"><div class="fill" id="phbar"></div></div></div><div class="card"><div class="label">สารละลายในน้ำ · TDS</div><div class="value"><span id="tdsv">--</span> <small>ppm</small></div><div class="label">ค่าจำลอง 0–1,000 ppm</div><div class="track"><div class="fill" id="tdsbar"></div></div></div><div class="card"><div class="label">ความขุ่น · Turbidity</div><div class="value" id="turbv">--</div><div class="label">สเกลจำลอง 0–100</div><div class="track"><div class="fill" id="turbbar"></div></div></div></div>
-<div class="card status"><div><div class="label">สถานะตามเกณฑ์สาธิต</div><strong class="value" id="status">รอข้อมูล</strong><p class="muted" id="statusdesc">กำลังรอข้อมูลจาก Realtime Database</p></div><strong class="value" id="mark">…</strong></div>
-<div class="card"><h3>ข้อมูลจากเซนเซอร์</h3><p class="muted">ค่าจะแสดงเมื่อ ESP32 ส่งข้อมูลเข้ามาที่ Firebase Realtime Database ในตำแหน่ง water-monitor</p><div class="actions"><button class="btn" id="save">บันทึกผลตรวจ</button></div><p class="notice">หากยังไม่มีเซนเซอร์ตัวใดส่งข้อมูล ระบบจะแสดง -- แทนค่าจำลอง</p></div></section>
-<section class="view" id="analysis"><h2>AI Analysis</h2><p class="muted">วิเคราะห์ค่าตัวอย่างและอธิบายสิ่งที่ควรตรวจสอบ</p><div class="card"><span class="pill">วิเคราะห์ด้วยกฎสาธิต</span><h2 id="analysisTitle">ค่าตัวอย่างอยู่ในช่วงปกติ</h2><p class="muted" id="analysisText"></p></div><div class="card"><h3>รายละเอียดแต่ละพารามิเตอร์</h3><div id="details"></div></div><p class="notice">เวอร์ชันนี้ยังไม่ได้เชื่อมต่อโมเดล AI จริง ใช้กฎตัวอย่างในการประเมิน และไม่สามารถระบุชนิดสารปนเปื้อนหรือยืนยันความปลอดภัยของน้ำได้</p></section>
-<section class="view" id="risk"><h2>ระดับความเสี่ยง</h2><p class="muted">ประเมินตามเกณฑ์ทดลองของต้นแบบ</p><div class="card"><div class="label">สถานะปัจจุบัน</div><div class="value" id="risklabel">ปกติ</div><p class="muted" id="riskdetail"></p></div><div class="grid"><div class="card"><b class="green">เขียว · ปกติ</b><p class="notice">ค่าทุกตัวอยู่ในช่วงสาธิต</p></div><div class="card"><b class="yellow">เหลือง · เฝ้าระวัง</b><p class="notice">มีค่าบางตัวเริ่มออกนอกช่วง</p></div><div class="card"><b class="red">แดง · ผิดปกติ</b><p class="notice">มีค่าอย่างน้อยหนึ่งตัวเกินเกณฑ์เตือนสูง</p></div></div><div class="card"><h3>เกณฑ์สาธิตในต้นแบบ</h3><p class="notice">pH: เฝ้าระวังต่ำกว่า 6.8 หรือสูงกว่า 8.2; เตือนสูงต่ำกว่า 6 หรือสูงกว่า 9<br>TDS: เฝ้าระวังมากกว่า 400 ppm; เตือนสูงมากกว่า 700 ppm<br>ความขุ่น: เฝ้าระวังมากกว่า 35; เตือนสูงมากกว่า 60<br>เกณฑ์นี้ใช้ทดลองระบบ ไม่ใช่มาตรฐานกฎหมายหรือเกณฑ์ตัดสินน้ำเสียทุกประเภท</p></div></section>
-<section class="view" id="history"><div class="top"><div><h2>ประวัติการตรวจวัด</h2><p class="muted">ประวัติการตรวจวัดที่บันทึกระหว่างเปิดหน้าเว็บนี้</p></div><button class="btn alt" id="clear">ล้างประวัติ</button></div><div class="card" style="overflow-x:auto"><table><thead><tr><th>วันที่/เวลา</th><th>pH</th><th>TDS</th><th>ความขุ่น</th><th>สถานะ</th></tr></thead><tbody id="history"></tbody></table><p class="muted" id="empty">ยังไม่มีประวัติ กด “บันทึกผลตรวจ” ในหน้าภาพรวม</p></div></section>
-<section class="view" id="recommend"><h2>AI Recommendation</h2><p class="muted">คำแนะนำเบื้องต้นตามค่าจำลอง</p><div class="card"><h3>สิ่งที่ควรทำต่อ</h3><div id="advice"></div></div><div class="card"><h3>ข้อจำกัดของเครื่องต้นแบบ</h3><ul class="notice"><li>pH, TDS และความขุ่นไม่ครอบคลุมสารพิษหรือเชื้อโรคทุกชนิด</li><li>TDS ไม่สามารถระบุชนิดของสารที่ละลายในน้ำได้</li><li>ควรสอบเทียบเซนเซอร์และตรวจยืนยันในห้องปฏิบัติการ</li><li>ห้ามใช้ผลจากต้นแบบนี้ยืนยันความปลอดภัยในการดื่มหรือสัมผัสน้ำ</li></ul></div></section>
-<footer>AI Water Monitor · ต้นแบบเพื่อการศึกษา · แสดงผลตามข้อมูลที่ได้รับจากเซนเซอร์</footer></div>
-<script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+import { getDatabase, ref, onValue, get, query, limitToLast } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
 import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 
 const firebaseConfig = {
@@ -70,104 +13,232 @@ const firebaseConfig = {
   measurementId: "G-7ZBKJV2KXL"
 };
 
-const $ = id => document.getElementById(id);
+const $ = (id) => document.getElementById(id);
+
 const app = initializeApp(firebaseConfig);
 const db = getDatabase(app);
 const auth = getAuth(app);
 const waterRef = ref(db, "water-monitor");
-let vals = { ph: null, tds: null, turb: null };
-let records = [];
-let hasLiveData = false;
+
+let vals = { ph: null, tds: null, turb: null, ts: null };
+let historyItems = [];
 
 function numberOrNull(value) {
-  if (value === null || value === undefined || value === "" || value === "--") return null;
+  if (value === null || value === undefined || value === "" || value === "--" || value === "—") return null;
   const n = Number(value);
   return Number.isFinite(n) ? n : null;
 }
-function assess() {
-  const present = Object.values(vals).filter(v => v !== null);
-  if (!present.length) return { d:false, w:false, label:"รอข้อมูล", count:0 };
-  const d = (vals.ph !== null && (vals.ph < 6 || vals.ph > 9)) ||
-            (vals.tds !== null && vals.tds > 700) ||
-            (vals.turb !== null && vals.turb > 60);
-  const w = !d && ((vals.ph !== null && (vals.ph < 6.8 || vals.ph > 8.2)) ||
-                   (vals.tds !== null && vals.tds > 400) ||
-                   (vals.turb !== null && vals.turb > 35));
-  return { d, w, label:d?"ผิดปกติ":w?"เฝ้าระวัง":"ปกติ", count:present.length };
-}
-function tips() {
-  const out=[];
-  if(vals.ph===null) out.push("ยังไม่มีข้อมูล pH จากเซนเซอร์");
-  else out.push(vals.ph<6||vals.ph>9?"ค่า pH เกินเกณฑ์เตือนสูง ควรตรวจสอบหัววัดและตรวจยืนยัน":vals.ph<6.8||vals.ph>8.2?"ค่า pH เริ่มออกนอกช่วงสาธิต ควรวัดซ้ำ":"ค่า pH อยู่ในช่วงสาธิต ควรตรวจซ้ำเพื่อยืนยัน");
-  if(vals.tds===null) out.push("ยังไม่มีข้อมูล TDS จากเซนเซอร์");
-  else out.push(vals.tds>700?"ค่า TDS สูงตามเกณฑ์ทดลอง ควรตรวจหาสาเหตุเพิ่มเติม":vals.tds>400?"ค่า TDS เริ่มสูง ควรติดตาม":"ค่า TDS ไม่เกินเกณฑ์สาธิต แต่ไม่ได้ยืนยันว่าน้ำปลอดภัย");
-  if(vals.turb===null) out.push("ยังไม่มีข้อมูลความขุ่นจากเซนเซอร์");
-  else out.push(vals.turb>60?"ค่าความขุ่นสูง ควรตรวจสอบและเก็บตัวอย่างเพิ่มเติม":vals.turb>35?"ค่าความขุ่นเริ่มสูง ควรติดตาม":"ค่าความขุ่นไม่เกินเกณฑ์สาธิตในขณะนี้");
-  out.push("หลีกเลี่ยงการสัมผัสน้ำเสียโดยตรง และตรวจยืนยันด้วยวิธีมาตรฐาน");
-  return out;
-}
-function display(v, digits=0) { return v===null ? "--" : (digits ? v.toFixed(digits) : String(Math.round(v))); }
-function render() {
-  const s=assess();
-  $("phv").textContent=display(vals.ph,1);
-  $("tdsv").textContent=display(vals.tds);
-  $("turbv").textContent=display(vals.turb);
-  $("phbar").style.width=vals.ph===null?"0%":Math.max(0,Math.min(100,vals.ph/14*100))+"%";
-  $("tdsbar").style.width=vals.tds===null?"0%":Math.max(0,Math.min(100,vals.tds/1000*100))+"%";
-  $("turbbar").style.width=vals.turb===null?"0%":Math.max(0,Math.min(100,vals.turb))+"%";
-  const cls=s.d?"red":s.w?"yellow":"green";
-  $("status").textContent=s.label; $("status").className="value "+(s.count?cls:"");
-  $("mark").textContent=s.count?(s.d?"!":s.w?"△":"✓"):"…";
-  $("mark").className="value "+(s.count?cls:"");
-  $("statusdesc").textContent=!s.count?"ยังไม่มีข้อมูลเซนเซอร์":s.d?"พบค่าที่เกินเกณฑ์เตือนสูง":s.w?"พบค่าที่ควรเฝ้าระวัง":"ค่าที่ได้รับอยู่ในช่วงเกณฑ์สาธิต";
-  $("risklabel").textContent=s.label; $("risklabel").className="value "+(s.count?cls:"");
-  $("riskdetail").textContent=!s.count?"รอข้อมูลจากเซนเซอร์":s.d?"ควรตรวจสอบซ้ำและส่งตัวอย่างตรวจยืนยัน":s.w?"ควรติดตามค่าและตรวจวัดซ้ำ":"ไม่มีค่าที่เกินเกณฑ์สาธิตจากข้อมูลที่ได้รับ";
-  $("analysisTitle").textContent=!s.count?"กำลังรอข้อมูลจากเซนเซอร์":s.d?"พบค่าที่ควรตรวจสอบ":s.w?"พบค่าที่ควรเฝ้าระวัง":"ค่าที่ได้รับอยู่ในช่วงปกติ";
-  $("analysisText").textContent=!s.count?"เมื่อ ESP32 ส่งข้อมูลเข้าฐานข้อมูลแล้ว ผลวิเคราะห์จะแสดงที่นี่":s.d?"มีค่าเกินเกณฑ์เตือนสูงอย่างน้อยหนึ่งรายการ โปรดตรวจสอบเซนเซอร์และตรวจยืนยัน":s.w?"มีค่าเริ่มออกนอกช่วงสาธิต ควรเก็บข้อมูลซ้ำ":"ค่าที่ได้รับอยู่ในช่วงสาธิต ไม่ควรใช้สรุปว่าน้ำปลอดภัย";
-  const rows=[ ["pH",display(vals.ph,1),vals.ph===null?"ไม่มีข้อมูล":vals.ph<6||vals.ph>9?"ผิดปกติ":vals.ph<6.8||vals.ph>8.2?"เฝ้าระวัง":"ปกติ"], ["TDS",vals.tds===null?"--":display(vals.tds)+" ppm",vals.tds===null?"ไม่มีข้อมูล":vals.tds>700?"ผิดปกติ":vals.tds>400?"เฝ้าระวัง":"ปกติ"], ["ความขุ่น",display(vals.turb),vals.turb===null?"ไม่มีข้อมูล":vals.turb>60?"ผิดปกติ":vals.turb>35?"เฝ้าระวัง":"ปกติ"] ];
-  $("details").innerHTML=rows.map(r=>`<div class="row"><span>${r[0]} · ${r[1]}</span><b>${r[2]}</b></div>`).join("");
-  $("advice").innerHTML=tips().map(t=>`<div class="row">${t}</div>`).join("");
-  $("dataState").textContent=s.count?`ได้รับข้อมูล ${s.count}/3 ค่า`:"รอข้อมูลจากเซนเซอร์";
-}
-function draw(){ $("history").innerHTML=records.map(r=>`<tr><td>${r.time}</td><td>${r.ph}</td><td>${r.tds}</td><td>${r.turb}</td><td>${r.status}</td></tr>`).join(""); $("empty").style.display=records.length?"none":"block"; }
-$("save").onclick=()=>{
-  const s=assess();
-  if(!s.count){alert("ยังไม่มีข้อมูลจากเซนเซอร์ จึงยังบันทึกผลไม่ได้");return;}
-  records.unshift({time:new Date().toLocaleString("th-TH"),ph:display(vals.ph,1),tds:display(vals.tds),turb:display(vals.turb),status:s.label}); draw();
-};
-$("clear").onclick=()=>{records=[];draw();};
-document.querySelectorAll(".nav").forEach(b=>b.onclick=()=>{
-  if(b.classList.contains("active")) return;
-  document.querySelectorAll(".nav").forEach(x=>x.classList.toggle("active",x===b));
-  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===b.dataset.page));
-});
-const intro = $("intro"), appShell = $("appShell");
-$("startBtn").addEventListener("click",()=>{
-  intro.classList.add("leaving");
-  appShell.classList.add("ready");
-  window.setTimeout(()=>intro.remove(),700);
-});
-render(); draw();
 
-signInAnonymously(auth).then(()=>{
-  $("connection").textContent="● เชื่อมต่อ Firebase แล้ว";
-  onValue(waterRef, snapshot=>{
-    const data=snapshot.val();
-    if(!data){ vals={ph:null,tds:null,turb:null}; hasLiveData=false; $("connection").textContent="● Firebase พร้อม · รอข้อมูล ESP32"; render(); return; }
-    // รองรับทั้งชื่อฟิลด์แบบ ph/tds/turbidity และ pH/TDS/turb
-    const source=data.sensors || data;
-    vals={
-      ph:numberOrNull(source.ph ?? source.pH ?? source.PH),
-      tds:numberOrNull(source.tds ?? source.TDS),
-      turb:numberOrNull(source.turbidity ?? source.turb ?? source.Turbidity)
-    };
-    hasLiveData=Object.values(vals).some(v=>v!==null);
-    $("connection").textContent=hasLiveData?"● รับข้อมูล Firebase แบบเรียลไทม์":"● Firebase พร้อม · รอข้อมูล ESP32";
-    render();
-  }, error=>{
-    console.error(error); $("connection").textContent="● อ่านฐานข้อมูลไม่ได้: ตรวจสอบ Rules";
+function formatTime(ts) {
+  if (!ts) return new Date().toLocaleString("th-TH");
+  const d = typeof ts === "number" ? new Date(ts < 1e12 ? ts * 1000 : ts) : new Date(ts);
+  return Number.isNaN(d.getTime()) ? String(ts) : d.toLocaleString("th-TH");
+}
+
+function statePh(v) {
+  if (v === null) return { label: "ยังไม่มีข้อมูล", level: "none" };
+  if (v < 6.5 || v > 8.5) return { label: "แจ้งเตือน", level: "danger" };
+  return { label: "ปกติ", level: "ok" };
+}
+
+function stateTds(v) {
+  if (v === null) return { label: "ยังไม่มีข้อมูล", level: "none" };
+  if (v >= 1000) return { label: "อันตราย", level: "danger" };
+  if (v >= 500) return { label: "เฝ้าระวัง", level: "warn" };
+  return { label: "ปกติ", level: "ok" };
+}
+
+function stateTurb(v) {
+  if (v === null) return { label: "ยังไม่มีข้อมูล", level: "none" };
+  if (v >= 10) return { label: "อันตราย", level: "danger" };
+  if (v >= 5) return { label: "เฝ้าระวัง", level: "warn" };
+  return { label: "ปกติ", level: "ok" };
+}
+
+function assessOverall() {
+  const p = statePh(vals.ph);
+  const t = stateTds(vals.tds);
+  const u = stateTurb(vals.turb);
+  const states = [p, t, u];
+  const hasAny = states.some((s) => s.level !== "none");
+  if (!hasAny) {
+    return { level: "none", title: "รอรับข้อมูลจากเซนเซอร์", sub: "เชื่อมต่อ ESP32 เพื่อเริ่มติดตามคุณภาพน้ำ", p, t, u };
+  }
+  if (states.some((s) => s.level === "danger")) {
+    return { level: "danger", title: "พบค่าเกินเกณฑ์อันตราย", sub: "ควรตรวจสอบเซนเซอร์และเก็บตัวอย่างยืนยันเพิ่มเติม", p, t, u };
+  }
+  if (states.some((s) => s.level === "warn")) {
+    return { level: "warn", title: "ควรเฝ้าระวังคุณภาพน้ำ", sub: "มีบางพารามิเตอร์เข้าใกล้หรือเกินเกณฑ์เฝ้าระวัง", p, t, u };
+  }
+  return { level: "ok", title: "อยู่ในเกณฑ์คัดกรองเบื้องต้น", sub: "ค่าที่ได้รับยังไม่เกินเกณฑ์เตือนของระบบ", p, t, u };
+}
+
+function render() {
+  const overall = assessOverall();
+  const timeStr = vals.ts ? formatTime(vals.ts) : "—";
+
+  $("updatedText").textContent = timeStr;
+  if (vals.ts) $("lastUpdated").textContent = `อัปเดต ${timeStr}`;
+
+  $("overallText").textContent = overall.title;
+  $("overallSub").textContent = overall.sub;
+
+  $("phValue").textContent = vals.ph === null ? "--" : vals.ph.toFixed(1);
+  $("tdsValue").textContent = vals.tds === null ? "--" : String(Math.round(vals.tds));
+  $("turbidityValue").textContent = vals.turb === null ? "--" : vals.turb.toFixed(1);
+
+  $("phState").textContent = overall.p.label;
+  $("tdsState").textContent = overall.t.label;
+  $("turbidityState").textContent = overall.u.label;
+
+  const dot = $("sensorDot");
+  if (dot) dot.className = "dot " + (overall.level === "none" ? "" : overall.level);
+  $("sensorStatus").textContent = overall.level === "none" ? "รอข้อมูลจาก ESP32" : "กำลังส่งข้อมูล";
+
+  // AI Analysis
+  $("analysisText").textContent =
+    overall.level === "none"
+      ? "ยังไม่มีข้อมูลเพียงพอสำหรับการวิเคราะห์ กรุณาเชื่อมต่อ ESP32"
+      : `${overall.title} — ${overall.sub}`;
+
+  $("analysisValues").innerHTML = [
+    ["pH", vals.ph === null ? "--" : vals.ph.toFixed(1), overall.p.label],
+    ["TDS", vals.tds === null ? "--" : `${Math.round(vals.tds)} mg/L`, overall.t.label],
+    ["ความขุ่น", vals.turb === null ? "--" : `${vals.turb.toFixed(1)} NTU`, overall.u.label]
+  ]
+    .map(([k, v, st]) => `<div class="panel"><b>${k}</b><div>${v}</div><small>${st}</small></div>`)
+    .join("");
+
+  // Risk Level
+  $("riskList").innerHTML = [
+    ["pH", overall.p],
+    ["TDS", overall.t],
+    ["ความขุ่น", overall.u]
+  ]
+    .map(([name, st]) => `<div class="panel"><b>${name}</b><span>${st.label}</span></div>`)
+    .join("");
+
+  // Recommendations
+  const recs = [];
+  if (vals.ph === null) recs.push("รอข้อมูล pH จากเซนเซอร์");
+  else if (overall.p.level === "danger") recs.push("ค่า pH อยู่นอกช่วง 6.5–8.5 ควรตรวจสอบเทียบหัววัดและวัดซ้ำ");
+  else recs.push("ค่า pH อยู่ในช่วงคัดกรองเบื้องต้น");
+
+  if (vals.tds === null) recs.push("รอข้อมูล TDS จากเซนเซอร์");
+  else if (overall.t.level === "danger") recs.push("TDS ถึงหรือเกิน 1,000 mg/L ควรจำกัดการใช้น้ำและตรวจหาแหล่งปนเปื้อน");
+  else if (overall.t.level === "warn") recs.push("TDS ตั้งแต่ 500 mg/L ควรติดตามแนวโน้มต่อเนื่อง");
+  else recs.push("TDS ไม่เกินเกณฑ์เฝ้าระวังเบื้องต้น");
+
+  if (vals.turb === null) recs.push("รอข้อมูลความขุ่นจากเซนเซอร์");
+  else if (overall.u.level === "danger") recs.push("ความขุ่นตั้งแต่ 10 NTU ควรตรวจสอบตะกอนและส่งตัวอย่างตรวจยืนยัน");
+  else if (overall.u.level === "warn") recs.push("ความขุ่นตั้งแต่ 5 NTU ควรเฝ้าระวังและตรวจซ้ำ");
+  else recs.push("ความขุ่นอยู่ในเกณฑ์เริ่มต้น");
+
+  recs.push("หลีกเลี่ยงการสัมผัสหรือบริโภคน้ำจากผลของเครื่องต้นแบบเพียงอย่างเดียว");
+  $("recommendations").innerHTML = recs.map((r) => `<div class="panel">${r}</div>`).join("");
+}
+
+function renderHistory() {
+  const body = $("historyBody");
+  if (!historyItems.length) {
+    body.innerHTML = `<tr><td colspan="4" class="empty">ยังไม่มีข้อมูล</td></tr>`;
+    return;
+  }
+  body.innerHTML = historyItems
+    .map(
+      (row) =>
+        `<tr><td>${row.time}</td><td>${row.ph ?? "--"}</td><td>${row.tds ?? "--"}</td><td>${row.turb ?? "--"}</td></tr>`
+    )
+    .join("");
+}
+
+async function loadHistorySnapshot() {
+  try {
+    const histRef = query(ref(db, "water-monitor/history"), limitToLast(30));
+    const snap = await get(histRef);
+    if (!snap.exists()) return;
+    const raw = snap.val();
+    const list = Object.values(raw)
+      .map((item) => ({
+        ts: item.timestamp ?? item.ts ?? 0,
+        time: formatTime(item.timestamp ?? item.ts),
+        ph: numberOrNull(item.ph ?? item.pH),
+        tds: numberOrNull(item.tds ?? item.TDS),
+        turb: numberOrNull(item.turbidity ?? item.turb)
+      }))
+      .sort((a, b) => Number(b.ts) - Number(a.ts));
+    historyItems = list;
+    renderHistory();
+  } catch (err) {
+    console.warn("History read skipped:", err);
+  }
+}
+
+// Navigation
+document.querySelectorAll(".nav").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".nav").forEach((b) => b.classList.toggle("active", b === btn));
+    document.querySelectorAll(".page").forEach((p) => p.classList.toggle("active", p.id === `page-${btn.dataset.page}`));
   });
-}).catch(error=>{
-  console.error(error); $("connection").textContent="● เข้าสู่ระบบ Firebase ไม่สำเร็จ";
 });
-</script></body></html>
+
+$("refreshBtn")?.addEventListener("click", loadHistorySnapshot);
+
+render();
+renderHistory();
+
+function setConn(text, cls) {
+  const el = $("connection");
+  el.textContent = text;
+  el.className = `status ${cls}`;
+  $("footerStatus").textContent = text;
+}
+
+signInAnonymously(auth)
+  .then(() => {
+    setConn("● เชื่อมต่อ Firebase แล้ว", "online");
+    loadHistorySnapshot();
+
+    onValue(
+      waterRef,
+      (snapshot) => {
+        const data = snapshot.val();
+        if (!data) {
+          vals = { ph: null, tds: null, turb: null, ts: null };
+          setConn("● รอข้อมูล ESP32", "online");
+          render();
+          return;
+        }
+        const src = data.sensors || data;
+        vals = {
+          ph: numberOrNull(src.ph ?? src.pH ?? src.PH),
+          tds: numberOrNull(src.tds ?? src.TDS),
+          turb: numberOrNull(src.turbidity ?? src.turb ?? src.Turbidity),
+          ts: data.timestamp ?? src.timestamp ?? data.ts ?? Date.now()
+        };
+
+        const hasLive = [vals.ph, vals.tds, vals.turb].some((v) => v !== null);
+        setConn(hasLive ? "● ออนไลน์ (เรียลไทม์)" : "● รอข้อมูล ESP32", "online");
+
+        if (hasLive) {
+          historyItems.unshift({
+            time: formatTime(vals.ts),
+            ph: vals.ph === null ? "--" : vals.ph.toFixed(1),
+            tds: vals.tds === null ? "--" : String(Math.round(vals.tds)),
+            turb: vals.turb === null ? "--" : vals.turb.toFixed(1)
+          });
+          historyItems = historyItems.slice(0, 30);
+          renderHistory();
+        }
+        render();
+      },
+      (error) => {
+        console.error(error);
+        setConn("● อ่านฐานข้อมูลไม่ได้ (ตรวจ Rules)", "offline");
+      }
+    );
+  })
+  .catch((error) => {
+    console.error(error);
+    setConn("● เข้าสู่ระบบ Firebase ไม่สำเร็จ", "offline");
+  });
